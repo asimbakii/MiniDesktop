@@ -50,6 +50,15 @@ Veriler (eşli cihazlar, Discord token'ları, ayarlar, log) `%LOCALAPPDATA%\Mini
 - **Görünüm** (Başlat → *Görünüm*): vurgu rengi, duvar kağıdı (albüm kapağı, hazır desenler ya da yönetim panelinden yüklenen kendi resmin), boyut, boşluklar ve köşeler.
 - **Eklentiler**: yeni pencere ekleyen klasörler (`manifest.json`, `widget.js`, isteğe bağlı Python `provider.py`). Örnek: yerleşik **Notlar** eklentisi. Rehber: [docs/PLUGINS.md](PLUGINS.md).
 
+## Uygulamalar (1.3)
+
+- **Bildirimler** (Windows 11 bildirim merkezi görünümü): PC'deki bütün bildirimler (WhatsApp, Teams, Slack, Outlook…) uygulamaya göre gruplanmış, simgeleriyle. Tablette kapattığın bildirim PC'den de silinir. Mesaj metnini gizleme ve uygulama hariç tutma ayarı var.
+- **Takvim** (Outlook gündem görünümü): Google Takvim, Outlook ya da herhangi bir `.ics` kaynağı; tekrarlayan etkinlikler, sıradaki toplantıya geri sayım. Takvim adresi PC'de kalır.
+- **Odak** (Pomodoro): odak, kısa ve uzun mola; bugünün toplamı. Sayaç PC'de çalışır, bütün tabletler aynı süreyi görür.
+- **Home Assistant**: ışıklar (parlaklık), prizler, sahneler, betikler, klima, panjur, kilit ve sensörler. Erişim anahtarı PC'de kalır.
+
+Pencere ekranda değilken sayısı görev çubuğunda görünür (okunmamış bildirim, yaklaşan toplantı, çalışan sayaç). Ayarlar: yönetim paneli → *Eklentiler*.
+
 ## Linux
 
 ```bash

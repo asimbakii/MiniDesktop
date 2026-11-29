@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0] - 2026-11-29
+### Added
+- **Notifications** window (Windows 11 notification center look): all PC notifications grouped by app with icons;
+  dismissing on the tablet removes them from the PC. Options: hide message text, exclude apps. Linux: D-Bus notifications.
+- **Calendar** window: Google Calendar / Outlook / any `.ics` feed, recurring events, agenda by day, countdown to the next meeting.
+- **Focus** window: Pomodoro timer (focus, short and long breaks, today's total) running on the PC for all tablets.
+- **Home Assistant** window: lights with brightness, switches, scenes, scripts, climate, covers, locks, sensors.
+- Plugin API: taskbar badges (`state.badge`) and provider assets (`api.assetUrl`).
+- The default Normal layout gets a third page with Calendar, Focus and Notifications.
+
 ## [1.2.0] - 2026-11-29
 ### Added
 - **Layout editor** on the tablet (Start → Edit layout): drag, resize, add and remove windows on a 12 × 8 grid, per mode,

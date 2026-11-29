@@ -2,7 +2,7 @@
 
 A plugin adds a new window ("widget") to the tablet. It is a folder with a manifest, the tablet-side code and, optionally, a small Python module that runs on the PC.
 
-The bundled [Notes plugin](../plugins/notes) is a complete, working example — copy it to start.
+The bundled [Notes plugin](../plugins/notes) is a complete, minimal example — copy it to start. [Notifications](../plugins/notifications), [Calendar](../plugins/calendar), [Focus](../plugins/focus) and [Home Assistant](../plugins/homeassistant) show background loops, settings, badges, assets and external APIs.
 
 ```
 my-plugin/
@@ -87,6 +87,7 @@ The `api` object:
 | `api.lang`, `api.locale` | `"en"` / `"tr"` and the matching locale for `Intl` formatting. |
 | `api.state` | The full MiniDesktop state (media, audio, stats, …) — read-only. |
 | `api.visible` | Whether the window is on the current page. |
+| `api.assetUrl(name)` | URL of a file your provider serves with `asset(name)` (e.g. icons). |
 
 Styling: scope your CSS to `#w-p-<id>`. The window body is `.pl-body` (a flex column). Use `var(--accent)` for the user's accent color.
 
@@ -116,6 +117,9 @@ class MyPlugin:
     async def stop(self):       # optional cleanup
         pass
 
+    async def asset(self, name):  # optional: files for the tablet, see api.assetUrl()
+        return png_bytes, "image/png"   # or None -> 404
+
 
 def setup(ctx):
     return MyPlugin(ctx)
@@ -131,6 +135,8 @@ def setup(ctx):
 | `ctx.push()` | Send fresh state to the tablets. |
 | `ctx.lang` | `"en"` or `"tr"`. |
 | `ctx.log(...)` | Write to the MiniDesktop log. |
+
+**Taskbar badge.** If `state()` returns `"badge": <number>` (and optionally `"badge_title"`), the tablet shows your icon with that number in the taskbar whenever your window isn't on screen; tapping it jumps to your window. The Notifications, Calendar and Focus plugins use this.
 
 Rules of thumb:
 

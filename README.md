@@ -97,6 +97,26 @@ Accent color, wallpapers (or your own image), size, spacing and corners. Add new
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+### 🔔 Notifications
+Every PC notification (WhatsApp, Teams, Slack, Outlook…) on the tablet, grouped by app. **Dismiss it there, it's gone on the PC.**
+
+</td>
+<td valign="top">
+
+### 📅 Calendar &amp; focus
+Your **Google / Outlook / .ics** agenda with a countdown to the next meeting, and a **Pomodoro** timer shared by all tablets.
+
+</td>
+<td valign="top">
+
+### 🏠 Home Assistant
+Lights, switches, scenes, climate and sensors as **touch tiles** — your desk lamp is one tap away.
+
+</td>
+</tr>
 </table>
 
 ---
@@ -224,6 +244,19 @@ Whenever the music or Discord window isn't on screen, a mini player, the Discord
 </details>
 
 <details>
+<summary><b>Apps</b> — notifications, calendar, focus timer, Home Assistant</summary>
+
+| Window | What it does |
+|---|---|
+| 🔔 **Notifications** (Windows 11 notification center look) | Every notification from your PC — WhatsApp, Teams, Slack, Outlook, … — grouped by app with icons. Dismiss one on the tablet and it disappears from the PC too. Option to hide message text and to exclude apps. Linux: notifications sent to your desktop's notification daemon. |
+| 📅 **Calendar** (Outlook agenda look) | Upcoming events from Google Calendar, Outlook or any `.ics` feed (recurring events included), with a countdown to the next meeting. The feed address stays on the PC. |
+| ⏳ **Focus** (Pomodoro) | Focus sessions with short and long breaks and today's total. The timer runs on the PC, so every tablet shows the same countdown. |
+| 🏠 **Home Assistant** | Lights (with brightness), switches, scenes, scripts, climate, covers, locks and sensors as tiles. The access token stays on the PC. |
+
+When a window isn't on screen, its count shows up in the taskbar (unread notifications, a meeting starting soon, the running timer). All four are bundled plugins: configure them in the admin panel → *Plugins*.
+</details>
+
+<details>
 <summary><b>Customization</b> — layout editor, buttons, themes, plugins</summary>
 
 - **Layout editor** (Start → *Edit layout*): every mode is a 12 × 8 grid with up to 6 pages. Drag windows, resize them from the corner, remove them or add any window — including developer windows in Normal mode, or the Buttons panel in Game mode. Pages are switched with the dots in the taskbar or by swiping a title bar. The layout is stored on the PC, so every tablet gets it; on a phone or in portrait the windows simply stack.
@@ -314,11 +347,11 @@ MiniDesktop/
 ├─ app/            PC tray app (tkinter + pystray) and exe entry point (launcher.py)
 ├─ server/         FastAPI server: media, audio, stats, Discord, Social SDK, modes, dev tools, admin panel
 ├─ web/            Tablet web app (vanilla HTML/CSS/JS, no build step; layout.js = layout engine)
-├─ plugins/        Bundled plugins (Notes) — see docs/PLUGINS.md
+├─ plugins/        Bundled plugins (notes, notifications, calendar, focus, homeassistant) — docs/PLUGINS.md
 ├─ bridge/         Discord Social SDK bridge (C++, CMake)
 ├─ installer/      Inno Setup script (Windows)
 ├─ tools/          setup.ps1, build.ps1, Claude Code hook, social preview generator
-├─ tests/          Linux smoke test (CI)
+├─ tests/          Linux smoke test (CI), fake Home Assistant, sample .ics generator
 ├─ docs/           screenshots, Turkish README
 ├─ build.bat       one-click Windows installer build
 └─ install.sh      Linux installer (uninstall.sh to remove)
