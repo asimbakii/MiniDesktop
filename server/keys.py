@@ -20,7 +20,10 @@ DEFAULTS = {"enabled": True, "mute": "ctrl+shift+f9", "deaf": "ctrl+shift+f10"}
 
 VK = {"ctrl": 0x11, "control": 0x11, "shift": 0x10, "alt": 0x12, "win": 0x5B, "super": 0x5B,
       "space": 0x20, "home": 0x24, "end": 0x23, "insert": 0x2D, "delete": 0x2E, "pause": 0x13,
-      "scrolllock": 0x91, "pageup": 0x21, "pagedown": 0x22}
+      "scrolllock": 0x91, "pageup": 0x21, "pagedown": 0x22,
+      "esc": 0x1B, "tab": 0x09, "enter": 0x0D, "backspace": 0x08, "left": 0x25, "up": 0x26, "right": 0x27, "down": 0x28,
+      "printscreen": 0x2C, "volumemute": 0xAD, "volumedown": 0xAE, "volumeup": 0xAF,
+      "nexttrack": 0xB0, "prevtrack": 0xB1, "playpause": 0xB3}
 VK.update({f"f{i}": 0x6F + i for i in range(1, 25)})           # F1..F24
 VK.update({chr(c): c for c in range(ord("A"), ord("Z") + 1)})  # harfler
 VK.update({chr(c).lower(): c for c in range(ord("A"), ord("Z") + 1)})
@@ -55,7 +58,7 @@ if sys.platform == "win32":
     import ctypes
     import ctypes.wintypes as wt
 
-    EXTENDED = {0x2D, 0x2E, 0x24, 0x23, 0x21, 0x22}
+    EXTENDED = {0x2D, 0x2E, 0x24, 0x23, 0x21, 0x22, 0x25, 0x26, 0x27, 0x28, 0x2C, 0x5B}
     KEYEVENTF_EXTENDEDKEY = 0x0001
     KEYEVENTF_KEYUP = 0x0002
     KEYEVENTF_SCANCODE = 0x0008
@@ -75,7 +78,9 @@ if sys.platform == "win32":
     user32.MapVirtualKeyW.argtypes = [wt.UINT, wt.UINT]
 
     def _event(vk: int, up: bool):
-        scan = user32.MapVirtualKeyW(vk, 0)
+        scan = 0 if vk >= 0xA6 else user32.MapVirtualKeyW(vk, 0)  # medya/ses tuşları sanal kodla gönderilir
+        if not scan:
+            return INPUT(type=INPUT_KEYBOARD, u=_U(ki=KEYBDINPUT(wVk=vk, wScan=0, dwFlags=KEYEVENTF_KEYUP if up else 0, time=0, dwExtraInfo=0)))
         flags = KEYEVENTF_SCANCODE | (KEYEVENTF_KEYUP if up else 0) | (KEYEVENTF_EXTENDEDKEY if vk in EXTENDED else 0)
         return INPUT(type=INPUT_KEYBOARD, u=_U(ki=KEYBDINPUT(wVk=vk, wScan=scan, dwFlags=flags, time=0, dwExtraInfo=0)))
 
@@ -101,9 +106,16 @@ else:
         EVDEV.update({ch: start + i for i, ch in enumerate(row)})
     EVDEV.update({str(d): 1 + d for d in range(1, 10)})
     EVDEV["0"] = 11
+    EVDEV.update({"esc": 1, "tab": 15, "enter": 28, "backspace": 14, "left": 105, "up": 103, "right": 106, "down": 108,
+                  "printscreen": 99, "volumemute": 113, "volumedown": 114, "volumeup": 115,
+                  "nexttrack": 163, "prevtrack": 165, "playpause": 164})
     XDO = {"ctrl": "ctrl", "control": "ctrl", "shift": "shift", "alt": "alt", "win": "super", "super": "super",
            "space": "space", "home": "Home", "end": "End", "insert": "Insert", "delete": "Delete", "pause": "Pause",
-           "scrolllock": "Scroll_Lock", "pageup": "Prior", "pagedown": "Next"}
+           "scrolllock": "Scroll_Lock", "pageup": "Prior", "pagedown": "Next",
+           "esc": "Escape", "tab": "Tab", "enter": "Return", "backspace": "BackSpace", "left": "Left", "up": "Up",
+           "right": "Right", "down": "Down", "printscreen": "Print", "volumemute": "XF86AudioMute",
+           "volumedown": "XF86AudioLowerVolume", "volumeup": "XF86AudioRaiseVolume", "nexttrack": "XF86AudioNext",
+           "prevtrack": "XF86AudioPrev", "playpause": "XF86AudioPlay"}
     MODS = {"ctrl", "control", "shift", "alt", "win", "super"}
 
     def _run(args):

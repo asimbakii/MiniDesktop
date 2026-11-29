@@ -454,12 +454,12 @@ buildTool();
 
 /* ================= Giriş noktası ================= */
 function renderDev(st) {
-  if ((st.mode || {}).mode !== "dev") return;
-  renderClaude(st.claude || { sessions: [] });
-  renderCommands(st.commands || []);
+  // Her pencere sadece görünürken çizilir (düzen: layout.js)
+  if (shown("claude")) renderClaude(st.claude || { sessions: [] });
+  if (shown("cmds")) renderCommands(st.commands || []);
   if (st.dev) {
-    renderGit(st.dev.git);
-    renderRmon(st.dev.sys);
-    renderClip(st.dev.clip);
+    if (shown("git")) renderGit(st.dev.git);
+    if (shown("ports")) renderRmon(st.dev.sys);
+    if (shown("clip")) renderClip(st.dev.clip);
   }
 }

@@ -105,7 +105,7 @@ say "Installing to $APP"
 mkdir -p "$PREFIX"
 rm -rf "$APP"
 mkdir -p "$APP"
-cp -r "$SRC/app" "$SRC/server" "$SRC/web" "$SRC/tools" "$APP/"
+cp -r "$SRC/app" "$SRC/server" "$SRC/web" "$SRC/plugins" "$SRC/tools" "$APP/"
 cp "$SRC/requirements.txt" "$SRC/VERSION" "$SRC/LICENSE" "$APP/" 2>/dev/null || true
 # Discord Social SDK bridge: prebuilt (release tarball) or built from source
 if [ -x "$SRC/bridge/dcbridge" ]; then

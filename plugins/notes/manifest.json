@@ -1,0 +1,18 @@
+{
+  "id": "notes",
+  "name": { "en": "Notes", "tr": "Notlar" },
+  "description": {
+    "en": "A to-do list on your tablet, saved on the PC.",
+    "tr": "Tablette yapılacaklar listesi; PC'de saklanır."
+  },
+  "version": "1.0.0",
+  "author": "MiniDesktop",
+  "icon": "📝",
+  "size": [4, 6],
+  "js": "widget.js",
+  "css": "widget.css",
+  "provider": "provider.py",
+  "settings": [
+    { "key": "title", "type": "text", "label": { "en": "Title", "tr": "Başlık" }, "default": "" }
+  ]
+}

@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -213,6 +214,50 @@ async def test_server():
         assert state["audio"]["master"]["device"], state["audio"]
         assert state["stats"].get("cpu"), state["stats"]
         ok("server: WebSocket state has media (MPRIS), audio (Pulse) and stats")
+        ui = state["ui"]
+        assert ui["grid"] == [12, 8] and ui["layouts"]["normal"][0]["items"], ui
+        assert any(w["id"] == "p-notes" for w in ui["widgets"]), ui["widgets"]
+        assert state["deck"], "default buttons"
+        ok("server: layouts, plugin widgets and buttons in state")
+        async with websockets.connect(f"ws://127.0.0.1:8799/ws?token={token}") as ws:
+            await ws.recv()
+            await ws.send(json.dumps({"type": "cmd", "target": "plugin", "plugin": "notes", "action": "add", "value": "CI note"}))
+            notes = None
+            for _ in range(10):
+                m = json.loads(await asyncio.wait_for(ws.recv(), 10))
+                if m.get("type") == "error":
+                    raise AssertionError(m)
+                notes = ((m.get("plugins") or {}).get("notes") or {}).get("items")
+                if notes:
+                    break
+            assert notes and notes[0]["text"] == "CI note", notes
+            ok("plugins: Notes provider command round trip")
+            # Çakışan widget'lar kaydedilmez, geçerli düzen kaydedilir
+            pages = [{"items": [{"w": "music", "x": 0, "y": 0, "cw": 6, "ch": 4},
+                                {"w": "mixer", "x": 3, "y": 2, "cw": 6, "ch": 4},
+                                {"w": "deck", "x": 6, "y": 0, "cw": 6, "ch": 8}]}]
+            await ws.send(json.dumps({"type": "cmd", "target": "ui", "action": "layout", "mode": "game", "value": pages}))
+            await ws.send(json.dumps({"type": "cmd", "target": "ui", "action": "theme", "value": {"accent": "#4ade80", "wallpaper": "aurora", "scale": 9}}))
+            saved = theme = None
+            for _ in range(10):
+                m = json.loads(await asyncio.wait_for(ws.recv(), 10))
+                if m.get("type") == "state":
+                    saved, theme = m["ui"]["layouts"]["game"], m["ui"]["theme"]
+                    if theme["accent"] == "#4ade80":
+                        break
+            assert [it["w"] for it in saved[0]["items"]] == ["music", "deck"], saved
+            assert theme["wallpaper"] == "aurora" and theme["scale"] == 1.4, theme
+            ok("layout: overlapping widget dropped, theme clamped and saved")
+        btn = {"id": "ci", "label": "CI", "icon": "⏱", "color": "#123456", "actions": [{"type": "delay", "value": 50}]}
+        r = await asyncio.to_thread(http, "/api/admin/deck", {"buttons": [btn]})
+        assert [b["id"] for b in r["deck"]["buttons"]] == ["ci"], r
+        await asyncio.to_thread(http, "/api/admin/deck/test", {"id": "ci"})
+        try:
+            await asyncio.to_thread(http, "/api/admin/deck", {"buttons": [{"label": "x", "actions": [{"type": "keys", "value": "ctrl+nope"}]}]})
+            raise AssertionError("unknown key accepted")
+        except urllib.error.HTTPError as e:
+            assert e.code == 400
+        ok("buttons: save, run, reject unknown keys")
         admin = await asyncio.to_thread(lambda: urllib.request.urlopen("http://127.0.0.1:8799/admin", timeout=5).read())
         assert b"data-lang" in admin
         ok("server: admin page with language")

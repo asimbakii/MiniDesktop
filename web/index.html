@@ -15,6 +15,7 @@
 <title>MiniDesktop</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="dev.css">
+<link rel="stylesheet" href="layout.css">
 </head>
 <body>
 <div id="wallpaper"></div>
@@ -124,6 +125,12 @@
       <div class="tools-nav" id="tl-nav"></div>
       <div class="tools-body" id="tl-body"></div>
     </article>
+
+    <!-- Özel butonlar (Stream Deck benzeri) -->
+    <article class="win deckw" id="w-deck">
+      <header class="titlebar deck-tb"><span class="tb-icon deck-logo"></span>Butonlar</header>
+      <div class="deck-body" id="deck-body"></div>
+    </article>
   </main>
 
   <!-- Görev çubuğu -->
@@ -134,6 +141,7 @@
       <button class="tb-chip claude-chip" id="tb-claude" hidden></button>
       <button class="tb-chip dc-chip" id="tb-dc" hidden></button>
       <span class="conn" id="conn"><i></i><b id="conn-text">Bağlanıyor…</b></span>
+      <span class="pages" id="pages" hidden></span>
     </div>
     <div class="tb-mid" id="mini-player" hidden>
       <img id="mp-art" alt="">
@@ -158,6 +166,10 @@
   <div class="sm-auto">
     <label><input type="checkbox" id="sm-autogame"> Oyun açılınca Oyun moduna geç</label>
     <label><input type="checkbox" id="sm-autonight"> <span id="sm-nightlbl">Gece saatlerinde Gece moduna geç</span></label>
+  </div>
+  <div class="sm-custom">
+    <button id="sm-edit"><span class="ic">✎</span>Düzeni düzenle</button>
+    <button id="sm-theme"><span class="ic">◐</span>Görünüm</button>
   </div>
   <div class="sm-foot">
     <div class="sm-user" id="sm-user"></div>
@@ -204,5 +216,7 @@
 <script src="app.js"></script>
 <script src="modes.js"></script>
 <script src="dev.js"></script>
+<script src="layout.js"></script>
+<script src="custom.js"></script>
 </body>
 </html>

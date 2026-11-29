@@ -43,6 +43,13 @@ Kaldırmak için Ayarlar → Uygulamalar → MiniDesktop. Kaldırıcı sunucuyu 
 
 Veriler (eşli cihazlar, Discord token'ları, ayarlar, log) `%LOCALAPPDATA%\MiniDesktop` klasöründe durur. **Bu klasörü kimseyle paylaşma.**
 
+## Özelleştirme (1.2)
+
+- **Düzen editörü** (Başlat → *Düzeni düzenle*): her mod 12 × 8'lik bir ızgara ve en fazla 6 sayfa. Pencereleri sürükle, köşesinden boyutlandır, kaldır ya da herhangi bir pencereyi ekle (örneğin geliştirici pencerelerini Normal moda). Sayfalar görev çubuğundaki noktalarla ya da başlık çubuğunu yana kaydırarak değişir. Düzen PC'de saklanır; bütün tabletler aynı düzeni görür.
+- **Butonlar** (Stream Deck gibi): her buton bir ya da daha çok eylemi sırayla çalıştırır: kısayol tuşu, uygulama/dosya/adres açma, komut, medya, ses, Discord, mod, metin yapıştırma, güç, bekleme. Butonlar PC'deki yönetim panelinden tanımlanır; tablet sadece basabilir.
+- **Görünüm** (Başlat → *Görünüm*): vurgu rengi, duvar kağıdı (albüm kapağı, hazır desenler ya da yönetim panelinden yüklenen kendi resmin), boyut, boşluklar ve köşeler.
+- **Eklentiler**: yeni pencere ekleyen klasörler (`manifest.json`, `widget.js`, isteğe bağlı Python `provider.py`). Örnek: yerleşik **Notlar** eklentisi. Rehber: [docs/PLUGINS.md](PLUGINS.md).
+
 ## Linux
 
 ```bash

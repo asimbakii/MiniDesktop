@@ -20,6 +20,11 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from audio import Audio
+from clipboard import clipboard_set
+from deck import Deck
+import keys as keys_mod
+from layout import DEV_DATA, Layouts
+from plugins import Plugins
 from claude_sessions import ClaudeSessions
 from devtools import Clipboard, Commands, DevConfig, GitWatch, SysMon, clipboard_get
 import modes as modes_mod
@@ -31,11 +36,22 @@ from social import Social
 from stats import Stats
 from weather import Weather
 
-from paths import ADMIN_HTML, APP_DIR as ROOT, BRIDGE_EXE, DATA_DIR as DATA, PORT, WEB_DIR as WEB
+from paths import ADMIN_HTML, APP_DIR as ROOT, BRIDGE_EXE, DATA_DIR as DATA, PORT, RES_DIR, WEB_DIR as WEB
 import i18n
 from i18n import t
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.middleware("http")
+async def no_stale_files(request: Request, call_next):
+    # Tablet arayüzü güncellemeden sonra eski JS/CSS ile çalışmasın: her seferinde doğrulat (ETag ile hızlı)
+    resp = await call_next(request)
+    if request.method == "GET" and "cache-control" not in resp.headers:
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 pairing = Pairing(DATA)
 media = Media()
 audio = Audio()
@@ -56,11 +72,50 @@ weather = Weather(DATA, on_change=request_push)
 modes = modes_mod.Modes(DATA, on_change=request_push)
 claude = ClaudeSessions(on_change=request_push)
 devcfg = DevConfig(DATA)
-dev_active = lambda: modes.mode == "dev"  # noqa: E731  ağır taramalar sadece geliştirici modunda
+layouts = Layouts(DATA, on_change=request_push)
+plugins = Plugins(RES_DIR, DATA, push=request_push)
+# Ağır taramalar (git, süreçler, pano) sadece ilgili widget o anki modun düzeninde varken çalışır
+dev_active = lambda: layouts.uses(modes.mode, DEV_DATA)  # noqa: E731
 gitwatch = GitWatch(devcfg, claude.cwds, dev_active, on_change=request_push)
 commands = Commands(devcfg, on_change=request_push)
 sysmon = SysMon(dev_active, on_change=request_push)
 clipboard = Clipboard(devcfg, dev_active, on_change=request_push)
+
+
+async def run_action(kind: str, value):
+    """Özel buton eylemleri (deck.py)."""
+    if kind == "keys":
+        await asyncio.to_thread(keys_mod.send, value)
+    elif kind == "open":
+        await asyncio.to_thread(modes_mod.open_target, value)
+    elif kind == "shell":
+        await asyncio.to_thread(modes_mod.run_detached, value)
+    elif kind == "cmd":
+        await commands.start(value)
+    elif kind == "media":
+        await media.command(value, None)
+        await asyncio.sleep(0.25)
+        await refresh_media()
+    elif kind == "audio":
+        if value == "mute":
+            await audio.command("master_mute", None, None)
+        else:
+            cur = ((state.get("audio") or {}).get("master") or {}).get("volume") or 0
+            await audio.command("master_volume", None, max(0.0, min(1.0, cur + (0.05 if value == "up" else -0.05))))
+        await refresh_audio()
+    elif kind == "discord":
+        await discord.command(value)
+    elif kind == "mode":
+        modes.set_mode(value)
+    elif kind == "paste":
+        await asyncio.to_thread(clipboard_set, value)
+        await asyncio.sleep(0.15)
+        await asyncio.to_thread(keys_mod.send, "ctrl+v")
+    elif kind == "power":
+        modes_mod.power(value)
+
+
+deck = Deck(DATA, run_action)
 
 
 def live_state() -> dict:
@@ -73,6 +128,9 @@ def live_state() -> dict:
         "mode": modes.state(),
         "claude": claude.state(),
         "commands": commands.state(),
+        "ui": {**layouts.state(), "widgets": plugins.widgets()},
+        "deck": deck.state(),
+        "plugins": plugins.state(),
     }
     out["dev"] = {"git": gitwatch.state(), "sys": sysmon.state(), "clip": clipboard.state()} if dev_active() else None
     return out
@@ -173,6 +231,23 @@ async def api_pair(request: Request):
     return {"token": token}
 
 
+@app.get("/api/wallpaper")
+async def api_wallpaper(token: str = "", v: str = ""):
+    if not pairing.check(token):
+        raise HTTPException(401)
+    if not layouts.wallpaper_path.exists():
+        raise HTTPException(404)
+    return FileResponse(layouts.wallpaper_path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=31536000"})
+
+
+@app.get("/plugins/{pid}/{name:path}")
+async def plugin_file(pid: str, name: str):
+    f = plugins.file(pid, name)
+    if not f:
+        raise HTTPException(404)
+    return FileResponse(f, headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/api/art")
 async def api_art(token: str = "", v: str = ""):
     if not pairing.check(token):
@@ -219,6 +294,17 @@ async def ws_endpoint(ws: WebSocket, token: str = ""):
                         modes.update_settings(msg.get("value") or {})
                 elif target == "power":
                     modes_mod.power(action)
+                elif target == "ui":
+                    if action == "layout":
+                        layouts.set_layout(str(msg.get("mode")), msg.get("value"))
+                    elif action == "reset":
+                        layouts.reset(str(msg.get("mode")))
+                    elif action == "theme":
+                        layouts.set_theme(msg.get("value") or {})
+                elif target == "deck" and action == "run":
+                    await deck.run(str(msg.get("value")))
+                elif target == "plugin":
+                    await plugins.command(str(msg.get("plugin")), action, msg.get("value"))
                 elif target == "claude" and action == "dismiss":
                     claude.dismiss(msg.get("value"))
                 elif target == "git":
@@ -315,7 +401,62 @@ async def admin_info(request: Request, ip: str = ""):
         "gh": bool(gitwatch.gh["available"]),
         "cpu_temp": (state.get("stats") or {}).get("cpu", {}).get("temp"),
         "platform": "windows" if sys.platform == "win32" else "linux",
+        "deck": deck.admin_state(),
+        "plugins": plugins.admin_state(),
+        "plugin_dir": str(plugins.user_dir),
+        "theme": layouts.state()["theme"],
     }
+
+
+@app.post("/api/admin/deck")
+async def admin_deck(request: Request):
+    require_local(request)
+    try:
+        deck.update((await request.json()).get("buttons", []))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    request_push()
+    return {"ok": True, "deck": deck.admin_state()}
+
+
+@app.post("/api/admin/deck/test")
+async def admin_deck_test(request: Request):
+    require_local(request)
+    try:
+        await deck.run(str((await request.json()).get("id")))
+    except Exception as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/admin/plugins")
+async def admin_plugins(request: Request):
+    require_local(request)
+    body = await request.json()
+    try:
+        if body.get("action") == "reload":
+            await plugins.reload()
+        elif body.get("action") == "enable":
+            await plugins.set_enabled(str(body.get("id")), bool(body.get("value")))
+        elif body.get("action") == "settings":
+            await plugins.set_settings(str(body.get("id")), body.get("value") or {})
+        elif body.get("action") == "open_dir":
+            plugins.user_dir.mkdir(parents=True, exist_ok=True)
+            await asyncio.to_thread(modes_mod.open_target, str(plugins.user_dir))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True, "plugins": plugins.admin_state()}
+
+
+@app.post("/api/admin/wallpaper")
+async def admin_wallpaper(request: Request):
+    require_local(request)
+    data = await request.body()
+    try:
+        layouts.set_wallpaper(data or None)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True, "theme": layouts.state()["theme"]}
 
 
 @app.post("/api/admin/discord")
@@ -487,6 +628,7 @@ async def main():
     global _push
     _push = asyncio.Event()
     await media.start()
+    await plugins.start()
 
     url = pair_url()
     print("\n  MiniDesktop çalışıyor")
@@ -511,8 +653,9 @@ async def main():
     finally:
         await social.stop()
         await commands.stop_all()
-        for t in tasks:
-            t.cancel()
+        await plugins.stop()
+        for task in tasks:
+            task.cancel()
 
 
 def already_running() -> bool:

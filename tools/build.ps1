@@ -31,6 +31,7 @@ Say 'PyInstaller calisiyor (birkac dakika surebilir)...'
     --distpath $dist --workpath $work --specpath (Join-Path $root 'build') `
     --paths (Join-Path $root 'server') --paths (Join-Path $root 'app') `
     --add-data "$(Join-Path $root 'web');web" `
+    --add-data "$(Join-Path $root 'plugins');plugins" `
     --add-data "$(Join-Path $root 'server\admin.html');server" `
     --add-data "$(Join-Path $root 'app\icon.ico');app" `
     --collect-all winrt `

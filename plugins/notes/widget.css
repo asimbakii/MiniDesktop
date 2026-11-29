@@ -1,0 +1,17 @@
+#w-p-notes { background: #1f1f1f; color: #f3f3f3; }
+#w-p-notes .titlebar { background: #2b2b2b; }
+#w-p-notes .pl-body { display: flex; flex-direction: column; min-height: 0; flex: 1; padding: 10px; gap: 8px; }
+.nt-add { display: flex; gap: 6px; }
+.nt-add input { flex: 1; min-width: 0; padding: 9px 11px; border-radius: 8px; border: 1px solid #3a3a3a; background: #141414; color: inherit; font: inherit; }
+.nt-add input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.nt-add button { width: 40px; border-radius: 8px; background: var(--accent); color: #000; font-size: 22px; font-weight: 600; }
+.nt-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.nt-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #2a2a2a; }
+.nt-check { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid #777; font-size: 13px; font-weight: 700; line-height: 1; color: #000; }
+.nt-row.done .nt-check { background: var(--accent); border-color: var(--accent); }
+.nt-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nt-row.done .nt-text { color: #888; text-decoration: line-through; }
+.nt-del { width: 28px; height: 28px; flex: none; border-radius: 6px; color: #999; font-size: 20px; }
+.nt-del:active { background: #3a3a3a; }
+.nt-empty { color: #888; text-align: center; padding: 24px 0; }
+.nt-clear { align-self: flex-end; font-size: 12px; color: #aaa; padding: 4px 8px; border-radius: 6px; }

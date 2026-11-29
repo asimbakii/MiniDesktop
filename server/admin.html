@@ -43,6 +43,20 @@
   .langbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 20px }
   .langbar label { margin:0 }
   .status { font-weight:600 } .ok { color:var(--ok) } .bad { color:var(--bad) }
+  a { color:var(--accent) }
+  .dk { border:1px solid var(--line); border-radius:8px; padding:10px; margin:8px 0; display:grid; gap:8px }
+  .dk-head { display:grid; grid-template-columns: 64px 1fr 48px auto; gap:6px; align-items:center }
+  .dk-head input[type=color] { padding:0; height:36px; border:0; background:none }
+  .dk-ico { text-align:center; font-size:20px }
+  .dk-acts { display:grid; gap:6px; padding-left:10px; border-left:3px solid var(--line) }
+  .dk-act { display:grid; grid-template-columns: 210px 1fr 32px; gap:6px; align-items:center }
+  .dk-act select, .dk-act input { width:100% }
+  .dk-tools { display:flex; gap:4px }
+  .pl { border-top:1px solid var(--line); padding:12px 0; display:grid; gap:6px }
+  .pl-top { display:flex; gap:10px; align-items:center }
+  .pl-top .ic { font-size:22px } .pl-top b { font-size:15px } .pl-top .sp { flex:1 }
+  .pl label.chk { margin:0 }
+  @media (max-width:600px){ .dk-head, .dk-act { grid-template-columns: 1fr } }
   @media (max-width:600px){ .pair{ grid-template-columns:1fr } .qr{ max-width:220px } }
 </style>
 </head>
@@ -129,6 +143,26 @@
       </ol>
       <div class="row"><button type="button" id="dreset">Yetkiyi sıfırla</button></div>
     </details>
+  </section>
+
+  <section class="card">
+    <h2>Butonlar</h2>
+    <p class="muted">Tabletteki Butonlar penceresi (Stream Deck gibi). Bir butona birden çok eylem ekleyebilirsin; sırayla çalışırlar. Tablet butonlara sadece basabilir, eylemleri sadece bu sayfadan değiştirebilirsin.</p>
+    <div id="dk-list"></div>
+    <div class="row"><button id="dk-add">+ Buton ekle</button><button class="primary" id="dk-save">Butonları kaydet</button><span id="dk-msg"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>Görünüm</h2>
+    <p class="muted">Renk, duvar kağıdı, boyut ve düzen tabletten değişir: Başlat → Görünüm ve Başlat → Düzeni düzenle. Kendi duvar kağıdını buradan yükleyebilirsin.</p>
+    <div class="row"><input type="file" id="wp-file" accept="image/*" style="max-width:320px"><button id="wp-clear">Özel resmi kaldır</button><span id="wp-msg"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>Eklentiler</h2>
+    <p class="muted">Eklentiler tablete yeni pencereler ekler. Bir eklentiyi eklemek için klasörünü eklenti klasörüne kopyala ve Yeniden tara'ya bas. Eklentiler bu PC'de kod çalıştırabilir: sadece güvendiğin kaynaklardan kur.</p>
+    <div class="row"><button id="pl-open">Eklenti klasörünü aç</button><button id="pl-reload">Yeniden tara</button><a href="https://github.com/asimbakii/MiniDesktop/blob/main/docs/PLUGINS.md" target="_blank">Eklenti yazma rehberi</a></div>
+    <div id="pl-list"></div>
   </section>
 
   <section class="card">
@@ -320,6 +354,59 @@ const EN = {
   "Ad (örn. Dev server)": "Name (e.g. Dev server)", "Komut (örn. npm run dev)": "Command (e.g. npm run dev)",
   "Klasör (isteğe bağlı)": "Folder (optional)", "Ad": "Name", "Metin": "Text",
   "yükleniyor…": "loading…",
+  // butonlar, görünüm, eklentiler (1.2)
+  "+ Eylem": "+ Action",
+  "Açık": "On",
+  "Aşağı": "Move down",
+  "Dene": "Test",
+  "Duvar kağıdı tablete gönderildi ✓": "Wallpaper sent to the tablet ✓",
+  "Eklenti bulunamadı.": "No plugins found.",
+  "Etiket": "Label",
+  "Eylemi sil": "Remove action",
+  "Gece": "Night",
+  "Geliştirici": "Developer",
+  "Hata: {e}": "Error: {e}",
+  "Henüz buton yok.": "No buttons yet.",
+  "Kaldırıldı ✓": "Removed ✓",
+  "Kapat": "Shut down",
+  "Kilitle": "Lock",
+  "Kulaklığı kapat/aç": "Toggle deafen",
+  "Mikrofonu kapat/aç": "Toggle mute",
+  "Normal": "Normal",
+  "Oynat/Duraklat": "Play/Pause",
+  "Oyun": "Game",
+  "Renk": "Color",
+  "Sesi aç": "Volume up",
+  "Sesi kıs": "Volume down",
+  "Sessiz": "Mute",
+  "Sil": "Delete",
+  "Simge (emoji)": "Icon (emoji)",
+  "Sonraki": "Next",
+  "Uyku": "Sleep",
+  "Yapıştırılacak metin": "Text to paste",
+  "Yeniden başlat": "Restart",
+  "Yukarı": "Move up",
+  "Yükleniyor…": "Uploading…",
+  "https://… ya da bir dosya / uygulama yolu": "https://… or a file / app path",
+  "kullanıcı": "user",
+  "yerleşik": "built-in",
+  "Çalıştırıldı ✓": "Ran ✓",
+  "Önce Geliştirici modu → Komut butonları'na komut ekle": "First add a command under Developer mode → Command buttons",
+  "Önce kaydet.": "Save first.",
+  "Önceki": "Previous",
+  "örn. code C:\\projem": "e.g. code C:\\myproject",
+  "Butonlar": "Buttons",
+  "Tabletteki Butonlar penceresi (Stream Deck gibi). Bir butona birden çok eylem ekleyebilirsin; sırayla çalışırlar. Tablet butonlara sadece basabilir, eylemleri sadece bu sayfadan değiştirebilirsin.": "The Buttons window on the tablet (like a Stream Deck). A button can run several actions in order. The tablet can only press buttons; actions can only be changed on this page.",
+  "+ Buton ekle": "+ Add button",
+  "Butonları kaydet": "Save buttons",
+  "Görünüm": "Appearance",
+  "Renk, duvar kağıdı, boyut ve düzen tabletten değişir: Başlat → Görünüm ve Başlat → Düzeni düzenle. Kendi duvar kağıdını buradan yükleyebilirsin.": "Color, wallpaper, size and layout are changed on the tablet: Start → Appearance and Start → Edit layout. You can upload your own wallpaper here.",
+  "Özel resmi kaldır": "Remove custom image",
+  "Eklentiler": "Plugins",
+  "Eklentiler tablete yeni pencereler ekler. Bir eklentiyi eklemek için klasörünü eklenti klasörüne kopyala ve Yeniden tara'ya bas. Eklentiler bu PC'de kod çalıştırabilir: sadece güvendiğin kaynaklardan kur.": "Plugins add new windows to the tablet. To add one, copy its folder into the plugin folder and press Rescan. Plugins can run code on this PC: only install them from sources you trust.",
+  "Eklenti klasörünü aç": "Open plugin folder",
+  "Yeniden tara": "Rescan",
+  "Eklenti yazma rehberi": "Plugin guide",
 };
 function applyLang() {
   document.title = t(document.title);
@@ -415,6 +502,9 @@ async function load() {
   $("#cl-install").textContent = d.claude.installed ? t("Yeniden kur") : t("Kur");
   $("#gh-note").textContent = d.gh ? t("GitHub CLI (gh) bulundu: PR'lar ve CI durumu da gösterilir.") : t("GitHub CLI (gh) bulunamadı: sadece yerel git bilgisi gösterilir.");
   if (!devLoaded) { devLoaded = true; fillDev(d.devcfg); }
+  deckCmds = d.devcfg.commands || [];
+  if (!deckCfg) { deckCfg = d.deck; drawDeck(); }
+  if (!plugins) { plugins = d.plugins; drawPlugins(); }
   const w = d.weather;
   $("#wnow").textContent = w.label ? `${w.label}${w.temp != null ? ` — ${Math.round(w.temp)}°C, ${w.desc}` : ""}` : t("ayarlanmadı");
   $("#werror").textContent = w.error || "";
@@ -431,6 +521,165 @@ async function load() {
   $("#ctemp-win").hidden = d.platform === "linux";
   $("#ctemp").textContent = d.cpu_temp != null ? d.cpu_temp.toFixed(0) + " °C" : t("okunamıyor");
 }
+/* ================= Butonlar ================= */
+let deckCfg = null, deckCmds = [];
+const ACT_HINT = { keys: "ctrl+shift+m", open: t("https://… ya da bir dosya / uygulama yolu"), shell: t("örn. code C:\\projem"), paste: t("Yapıştırılacak metin"), delay: "500" };
+const CHOICE_LABEL = { toggle: t("Oynat/Duraklat"), next: t("Sonraki"), prev: t("Önceki"), mute: t("Sessiz"), up: t("Sesi aç"), down: t("Sesi kıs"),
+  toggle_mute: t("Mikrofonu kapat/aç"), toggle_deaf: t("Kulaklığı kapat/aç"), normal: t("Normal"), dev: t("Geliştirici"), game: t("Oyun"), night: t("Gece"),
+  lock: t("Kilitle"), sleep: t("Uyku"), restart: t("Yeniden başlat"), shutdown: t("Kapat") };
+function mk(tag, props = {}, kids = []) { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; }
+function valueField(a) {
+  if (deckCfg.choices[a.type]) {
+    const s = mk("select");
+    for (const v of deckCfg.choices[a.type]) s.append(mk("option", { value: v, textContent: CHOICE_LABEL[v] || v }));
+    if (!deckCfg.choices[a.type].includes(a.value)) a.value = deckCfg.choices[a.type][0];
+    s.value = a.value;
+    s.onchange = () => { a.value = s.value; };
+    return s;
+  }
+  if (a.type === "cmd") {
+    const s = mk("select");
+    if (!deckCmds.length) s.append(mk("option", { value: "", textContent: t("Önce Geliştirici modu → Komut butonları'na komut ekle") }));
+    for (const c of deckCmds) s.append(mk("option", { value: c.id, textContent: c.name }));
+    if (!deckCmds.some((c) => c.id === a.value)) a.value = deckCmds[0] ? deckCmds[0].id : "";
+    s.value = a.value;
+    s.onchange = () => { a.value = s.value; };
+    return s;
+  }
+  const i = mk("input", { value: a.value ?? "", placeholder: ACT_HINT[a.type] || "" });
+  if (a.type === "delay") i.type = "number";
+  i.oninput = () => { a.value = i.value; };
+  return i;
+}
+function drawDeck() {
+  const list = $("#dk-list");
+  list.replaceChildren();
+  deckCfg.buttons.forEach((b, bi) => {
+    const icon = mk("input", { className: "dk-ico", value: b.icon || "", maxLength: 8, placeholder: "★", title: t("Simge (emoji)") });
+    icon.oninput = () => { b.icon = icon.value; };
+    const label = mk("input", { value: b.label || "", maxLength: 32, placeholder: t("Etiket") });
+    label.oninput = () => { b.label = label.value; };
+    const color = mk("input", { type: "color", value: b.color || "#2b2b2b", title: t("Renk") });
+    color.oninput = () => { b.color = color.value; };
+    const up = mk("button", { className: "mini", textContent: "↑", title: t("Yukarı") });
+    up.onclick = () => { if (bi > 0) { deckCfg.buttons.splice(bi - 1, 0, deckCfg.buttons.splice(bi, 1)[0]); drawDeck(); } };
+    const down = mk("button", { className: "mini", textContent: "↓", title: t("Aşağı") });
+    down.onclick = () => { if (bi < deckCfg.buttons.length - 1) { deckCfg.buttons.splice(bi + 1, 0, deckCfg.buttons.splice(bi, 1)[0]); drawDeck(); } };
+    const test = mk("button", { className: "mini", textContent: t("Dene") });
+    test.onclick = async () => {
+      try { await api("/api/admin/deck/test", { id: b.id }); dkMsg(t("Çalıştırıldı ✓"), "ok"); }
+      catch (err) { dkMsg(err.message.includes("bulunamadı") || err.message.includes("not found") ? t("Önce kaydet.") : err.message, "bad"); }
+    };
+    const del = mk("button", { className: "mini", textContent: t("Sil") });
+    del.onclick = () => { deckCfg.buttons.splice(bi, 1); drawDeck(); };
+    const head = mk("div", { className: "dk-head" }, [icon, label, color, mk("div", { className: "dk-tools" }, [up, down, test, del])]);
+    const acts = mk("div", { className: "dk-acts" });
+    b.actions.forEach((a, ai) => {
+      const type = mk("select");
+      for (const [k, name] of Object.entries(deckCfg.actions)) type.append(mk("option", { value: k, textContent: name }));
+      type.value = a.type;
+      type.onchange = () => { a.type = type.value; a.value = ""; drawDeck(); };
+      const x = mk("button", { className: "mini", textContent: "×", title: t("Eylemi sil") });
+      x.onclick = () => { b.actions.splice(ai, 1); drawDeck(); };
+      acts.append(mk("div", { className: "dk-act" }, [type, valueField(a), x]));
+    });
+    const addAct = mk("button", { className: "mini", textContent: t("+ Eylem") });
+    addAct.onclick = () => { b.actions.push({ type: "keys", value: "" }); drawDeck(); };
+    acts.append(mk("div", {}, [addAct]));
+    list.append(mk("div", { className: "dk" }, [head, acts]));
+  });
+  if (!deckCfg.buttons.length) list.append(mk("p", { className: "muted", textContent: t("Henüz buton yok.") }));
+}
+function dkMsg(text, cls) { $("#dk-msg").className = cls || ""; $("#dk-msg").textContent = text; }
+$("#dk-add").onclick = () => {
+  deckCfg.buttons.push({ id: Math.random().toString(16).slice(2, 10), label: "", icon: "", color: "#2b2b2b", actions: [{ type: "keys", value: "" }] });
+  drawDeck();
+};
+$("#dk-save").onclick = async () => {
+  try { const r = await api("/api/admin/deck", { buttons: deckCfg.buttons }); deckCfg = r.deck; drawDeck(); dkMsg(t("Kaydedildi ✓"), "ok"); }
+  catch (err) { dkMsg(err.message, "bad"); }
+};
+
+/* ================= Duvar kağıdı ================= */
+$("#wp-file").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $("#wp-msg").className = ""; $("#wp-msg").textContent = t("Yükleniyor…");
+  try {
+    // Büyük resimleri tarayıcıda küçült (en fazla 2560 px, JPEG)
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+    const c = mk("canvas", { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.86));
+    const r = await fetch("/api/admin/wallpaper", { method: "POST", body: blob });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+    $("#wp-msg").className = "ok"; $("#wp-msg").textContent = t("Duvar kağıdı tablete gönderildi ✓");
+  } catch (err) { $("#wp-msg").className = "bad"; $("#wp-msg").textContent = err.message; }
+  e.target.value = "";
+};
+$("#wp-clear").onclick = async () => {
+  await fetch("/api/admin/wallpaper", { method: "POST", body: "" });
+  $("#wp-msg").className = "ok"; $("#wp-msg").textContent = t("Kaldırıldı ✓");
+};
+
+/* ================= Eklentiler ================= */
+let plugins = null;
+function drawPlugins() {
+  const list = $("#pl-list");
+  list.replaceChildren();
+  if (!plugins.length) list.append(mk("p", { className: "muted", textContent: t("Eklenti bulunamadı.") }));
+  for (const p of plugins) {
+    const on = mk("input", { type: "checkbox", checked: p.enabled });
+    on.onchange = async () => { plugins = (await api("/api/admin/plugins", { action: "enable", id: p.id, value: on.checked })).plugins; drawPlugins(); };
+    const top = mk("div", { className: "pl-top" }, [
+      mk("span", { className: "ic", textContent: p.icon }), mk("b", { textContent: p.name }),
+      mk("span", { className: "muted", textContent: [p.version && "v" + p.version, p.author, p.builtin ? t("yerleşik") : t("kullanıcı")].filter(Boolean).join(" · ") }),
+      mk("span", { className: "sp" }), mk("label", { className: "chk" }, [on, t("Açık")]),
+    ]);
+    const box = mk("div", { className: "pl" }, [top]);
+    if (p.description) box.append(mk("div", { className: "muted", textContent: p.description }));
+    if (p.error) box.append(mk("div", { className: "bad", textContent: t("Hata: {e}", { e: p.error }) }));
+    if (p.settings.length && p.enabled) {
+      const vals = {};
+      const form = mk("div");
+      for (const st of p.settings) {
+        vals[st.key] = st.value;
+        let inp;
+        if (st.type === "bool") {
+          inp = mk("input", { type: "checkbox", checked: !!st.value });
+          inp.onchange = () => { vals[st.key] = inp.checked; };
+          form.append(mk("label", { className: "chk" }, [inp, st.label]));
+        } else {
+          if (st.type === "select") {
+            inp = mk("select");
+            for (const o of st.options) inp.append(mk("option", { value: o, textContent: o }));
+            inp.value = st.value ?? "";
+          } else if (st.type === "textarea") {
+            inp = mk("textarea", { rows: 3, value: st.value ?? "" });
+          } else {
+            inp = mk("input", { type: st.type === "password" ? "password" : st.type === "number" ? "number" : "text", value: st.value ?? "" });
+          }
+          inp.oninput = inp.onchange = () => { vals[st.key] = inp.value; };
+          form.append(mk("label", { textContent: st.label }), inp);
+        }
+        if (st.help) form.append(mk("div", { className: "muted", textContent: st.help }));
+      }
+      const msg = mk("span");
+      const save = mk("button", { className: "primary", textContent: t("Kaydet") });
+      save.onclick = async () => {
+        try { plugins = (await api("/api/admin/plugins", { action: "settings", id: p.id, value: vals })).plugins; drawPlugins(); }
+        catch (err) { msg.className = "bad"; msg.textContent = err.message; }
+      };
+      form.append(mk("div", { className: "row" }, [save, msg]));
+      box.append(form);
+    }
+    list.append(box);
+  }
+}
+$("#pl-open").onclick = () => api("/api/admin/plugins", { action: "open_dir" });
+$("#pl-reload").onclick = async () => { plugins = (await api("/api/admin/plugins", { action: "reload" })).plugins; drawPlugins(); };
+
 let modesLoaded = false, devLoaded = false, keysLoaded = false, rpcOpened = false, sappLoaded = false;
 function wizUpdate() {
   const id = $("#cid").value.trim();

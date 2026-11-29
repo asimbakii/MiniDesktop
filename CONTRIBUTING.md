@@ -8,6 +8,11 @@ Thanks for helping! Issues and pull requests are welcome.
 - **Hardware support:** AMD/Intel GPU stats, more game launchers in game detection (`server/modes.py`).
 - Testing on **iPad** and **HarmonyOS** tablets and reporting what works.
 
+## Writing a plugin
+
+New windows can be added without touching MiniDesktop's code: see the **[plugin guide](docs/PLUGINS.md)** and the bundled
+[Notes plugin](plugins/notes). Plugins that are useful to many people are welcome as pull requests to `plugins/`.
+
 ## Adding a language
 Texts are written in Turkish in the code and wrapped in `t("…")`; each language is a dictionary from the Turkish text to the translation:
 

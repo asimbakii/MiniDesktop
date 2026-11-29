@@ -145,13 +145,16 @@ function renderStartUser(st) {
   }
 }
 
+// Widget şu anki sayfada görünüyor mu? (layout.js)
+const shown = (id) => (typeof isVisible === "function" ? isVisible(id) : true);
+const goTo = (id, fallbackMode) => (typeof gotoWidget === "function" ? gotoWidget(id) : send("mode", "set", { value: fallbackMode }));
+
 /* ---------- Görev çubuğu: mini oynatıcı ---------- */
 let mpArt = null;
 function renderMiniPlayer(st) {
-  const mode = (st.mode || {}).mode;
   const m = st.media || {};
   const box = $("#mini-player");
-  box.hidden = !(mode === "dev" || mode === "game") || !m.available;
+  box.hidden = shown("music") || !m.available;
   if (box.hidden) return;
   $("#mp-title").textContent = m.title || "";
   $("#mp-artist").textContent = m.artist || "";
@@ -168,32 +171,31 @@ function renderMiniPlayer(st) {
 
 /* ---------- Görev çubuğu çipleri ---------- */
 function renderChips(st) {
-  const mode = (st.mode || {}).mode;
   // Claude Code: geliştirici modu dışındayken izin/cevap bekleyen oturum varsa
   const sessions = ((st.claude || {}).sessions) || [];
   const waiting = sessions.filter((s) => s.state === "permission" || s.state === "waiting");
   const cc = $("#tb-claude");
-  cc.hidden = mode === "dev" || !waiting.length;
+  cc.hidden = shown("claude") || !waiting.length;
   if (!cc.hidden) {
     const s = waiting[0];
     cc.textContent = `Claude · ${s.state === "permission" ? t("İzin bekliyor") : t("Cevap bekliyor")}${s.project ? " · " + s.project : ""}${waiting.length > 1 ? ` (+${waiting.length - 1})` : ""}`;
-    cc.onclick = () => send("mode", "set", { value: "dev" });
+    cc.onclick = () => goTo("claude", "dev");
   }
-  // Discord okunmamış: Discord penceresinin görünmediği geliştirici modunda
+  // Discord okunmamış: Discord penceresi görünmüyorsa
   const so = st.social || {};
   const dc = $("#tb-dc");
-  dc.hidden = mode !== "dev" || !so.unread_total;
+  dc.hidden = shown("discord") || !so.unread_total;
   if (!dc.hidden) {
     dc.innerHTML = `${icon("chat")}<span></span>`;
     dc.querySelector("span").textContent = so.unread_total > 99 ? "99+" : String(so.unread_total);
     const first = (so.unread || [])[0];
     dc.title = first ? `${first.name}: ${first.last}` : "";
-    dc.onclick = () => send("mode", "set", { value: "normal" });
+    dc.onclick = () => goTo("discord", "normal");
   }
   // Discord mikrofonu: Discord penceresi görünmüyorsa görev çubuğunda
   const d = st.discord || {};
   const mic = $("#b-mic");
-  mic.hidden = mode !== "dev" || !d.control;
+  mic.hidden = shown("discord") || !d.control;
   if (!mic.hidden) {
     const known = d.control === "rpc";
     mic.innerHTML = known && d.mute ? icon("mic", "slash") : icon("mic");
@@ -203,9 +205,11 @@ function renderChips(st) {
 }
 
 function renderExtras(st) {
+  if (typeof renderLayout === "function") renderLayout(st);
   renderMode(st);
   renderStartUser(st);
   renderMiniPlayer(st);
   renderChips(st);
   if (typeof renderDev === "function") renderDev(st);
+  if (typeof renderCustom === "function") renderCustom(st);
 }

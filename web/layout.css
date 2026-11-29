@@ -1,0 +1,98 @@
+/* ================= Duvar kağıtları ================= */
+#wallpaper[data-wp]:not([data-wp="art"]) { filter: none !important; }
+#wallpaper[data-wp="gradient"] { background-image: radial-gradient(1200px 700px at 20% 10%, #1d2a44 0%, transparent 60%), radial-gradient(900px 600px at 90% 90%, #2a1838 0%, transparent 60%) !important; background-color: #0b0b0c; }
+#wallpaper[data-wp="aurora"], .th-wall[data-wp="aurora"] { background-image: radial-gradient(900px 500px at 15% 20%, #0f5f4f 0%, transparent 65%), radial-gradient(800px 600px at 80% 30%, #2a3f8f 0%, transparent 60%), radial-gradient(900px 500px at 60% 100%, #4b1d6b 0%, transparent 60%) !important; background-color: #060b12; }
+#wallpaper[data-wp="sunset"], .th-wall[data-wp="sunset"] { background-image: radial-gradient(1000px 600px at 10% 100%, #a8431d 0%, transparent 60%), radial-gradient(900px 600px at 90% 10%, #5b1f5e 0%, transparent 60%), linear-gradient(160deg, #1b0f22, #2a1414) !important; background-color: #150b12; }
+#wallpaper[data-wp="ocean"], .th-wall[data-wp="ocean"] { background-image: radial-gradient(1000px 700px at 80% 0%, #0b4a7a 0%, transparent 60%), radial-gradient(900px 600px at 0% 100%, #063a4a 0%, transparent 60%), linear-gradient(180deg, #04121e, #020a12) !important; background-color: #03101a; }
+#wallpaper[data-wp="black"] { background: #000 !important; }
+#wallpaper[data-wp="custom"], .th-wall[data-wp="custom"] { background-image: var(--wp-url) !important; background-size: cover; background-position: center; }
+body[data-mode="night"] #wallpaper[data-wp]:not([data-wp="art"]) { filter: brightness(.3) !important; }
+
+/* ================= Sayfa noktaları ================= */
+.pages { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; vertical-align: middle; }
+.pg-dot { width: 22px; height: 30px; display: grid; place-items: center; }
+.pg-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.35); transition: width .2s, background .2s; }
+.pg-dot.on::before { width: 18px; border-radius: 4px; background: var(--accent); }
+.page-empty { grid-column: 1 / -1; grid-row: 1 / -1; place-self: center; padding: 18px 24px; border-radius: 12px; background: rgba(0,0,0,.45); color: #ccc; text-align: center; max-width: 440px; }
+
+/* ================= Başlat menüsü ekleri ================= */
+.sm-custom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 20px 0; }
+.sm-custom button { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 8px; background: rgba(255,255,255,.05); font-weight: 600; font-size: 13px; }
+.sm-custom button:active { background: rgba(255,255,255,.1); }
+.sm-custom .ic { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); font-size: 15px; }
+
+/* ================= Düzen editörü ================= */
+.ed-cell { border-radius: 6px; border: 1px dashed rgba(255,255,255,.14); background: rgba(255,255,255,.02); pointer-events: none; }
+body.editing .windows { padding-top: calc(var(--gap) + 52px); }
+body.editing .windows > .win > :not(.ed-ov) { pointer-events: none; }
+.ed-ov { position: absolute; inset: 0; z-index: 5; border-radius: inherit; background: rgba(10,12,18,.55); outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -2px; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.ed-drag .ed-ov { background: color-mix(in srgb, var(--accent) 22%, rgba(10,12,18,.6)); cursor: grabbing; }
+.ed-drag { z-index: 3; }
+.ed-bad .ed-ov { background: rgba(160,30,30,.55); outline-color: #ff5a5a; }
+.ed-name { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; text-align: center; padding: 8px; pointer-events: none; }
+.ed-ic { font-size: 26px; line-height: 1; }
+.ed-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,.6); font-size: 22px; line-height: 1; }
+.ed-x:active { background: #c42b1c; }
+.ed-rs { position: absolute; right: 0; bottom: 0; width: 40px; height: 40px; cursor: nwse-resize; }
+.ed-rs::after { content: ""; position: absolute; right: 8px; bottom: 8px; width: 14px; height: 14px; border-right: 3px solid var(--accent); border-bottom: 3px solid var(--accent); border-radius: 0 0 4px 0; }
+
+.ed-bar { position: fixed; z-index: 40; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 12px; background: rgba(32,32,36,.94); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 12px 40px rgba(0,0,0,.5); backdrop-filter: blur(20px); max-width: calc(100vw - 20px); overflow-x: auto; }
+.ed-title { font-size: 12px; color: #aaa; padding: 0 8px; white-space: nowrap; }
+.ed-b { height: 34px; padding: 0 12px; border-radius: 8px; background: rgba(255,255,255,.07); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.ed-b:active { background: rgba(255,255,255,.14); }
+.ed-b:disabled { opacity: .35; }
+.ed-b.primary { background: var(--accent); color: #000; }
+.ed-b.armed { background: #c42b1c; color: #fff; }
+.ed-nav { display: inline-flex; align-items: center; gap: 2px; }
+.ed-nav .ed-b { width: 34px; padding: 0; font-size: 20px; }
+.ed-pg { font-size: 12px; color: #ccc; min-width: 64px; text-align: center; white-space: nowrap; }
+.ed-pick { position: fixed; z-index: 41; top: 60px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 20px)); max-height: 60vh; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 12px; border-radius: 12px; background: rgba(32,32,36,.97); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.ed-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 10px; background: rgba(255,255,255,.05); font-weight: 600; font-size: 13px; text-align: center; }
+.ed-tile:active { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.ed-tile small { font-weight: 400; font-size: 11px; color: #999; }
+.ed-none { grid-column: 1 / -1; color: #aaa; text-align: center; padding: 16px; }
+
+/* ================= Tema paneli ================= */
+#theme-fly { position: fixed; z-index: 30; left: 10px; bottom: calc(var(--tb-h) + 10px); width: min(400px, calc(100vw - 20px)); max-height: calc(100vh - var(--tb-h) - 30px); overflow-y: auto; padding: 18px 20px 20px; border-radius: 12px; background: rgba(36,36,40,.96); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 16px 50px rgba(0,0,0,.55); backdrop-filter: blur(30px); }
+.th-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.th-h { font-size: 12px; color: #aaa; margin: 16px 0 8px; }
+.th-acc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.th-sw { width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+.th-sw.on { box-shadow: 0 0 0 2px #1f1f22, 0 0 0 4px #fff; }
+.th-pick { width: 36px; height: 34px; padding: 0; border: 0; background: none; }
+.th-walls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.th-wall { height: 64px; border-radius: 8px; display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; font-weight: 600; text-shadow: 0 1px 3px #000; background-size: cover; background-position: center; border: 2px solid transparent; }
+.th-wall.on { border-color: var(--accent); }
+.th-wall[data-wp="art"] { background: linear-gradient(135deg, #e0526a, #6a3bd1 60%, #1d6fd1); }
+.th-wall[data-wp="gradient"] { background: radial-gradient(80px 50px at 25% 20%, #2b3e66, transparent), radial-gradient(80px 50px at 90% 90%, #3e2353, transparent), #0b0b0c; }
+.th-wall[data-wp="black"] { background: #000; border-color: #333; }
+.th-wall[data-wp="black"].on { border-color: var(--accent); }
+.th-note { font-size: 12px; color: #999; margin-top: 8px; }
+.th-scale { display: flex; align-items: center; gap: 12px; }
+.th-scale input { flex: 1; }
+.th-scale b { width: 48px; text-align: right; font-size: 13px; }
+.th-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 3px; border-radius: 8px; background: rgba(255,255,255,.05); }
+.th-seg button { padding: 8px; border-radius: 6px; font-size: 13px; }
+.th-seg button.on { background: var(--accent); color: #000; font-weight: 600; }
+
+/* ================= Butonlar (Stream Deck) ================= */
+.deckw { background: #18181b; color: #fff; }
+.deck-tb { background: #101012; }
+.deck-logo { width: 14px; height: 14px; background:
+  linear-gradient(var(--accent), var(--accent)) 0 0 / 6px 6px no-repeat, linear-gradient(#f472b6, #f472b6) 8px 0 / 6px 6px no-repeat,
+  linear-gradient(#4ade80, #4ade80) 0 8px / 6px 6px no-repeat, linear-gradient(#facc15, #facc15) 8px 8px / 6px 6px no-repeat; border-radius: 2px; }
+.deck-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; display: grid; gap: 10px; }
+.deck-body.dk-scroll { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); grid-auto-rows: 84px; }
+.dk-btn { container-type: size; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: 12px; background: var(--dk); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 0 rgba(0,0,0,.35); overflow: hidden; transition: transform .08s; }
+.dk-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 1px 0 rgba(0,0,0,.35); }
+.dk-btn.hit::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.25); animation: dkhit .45s forwards; }
+@keyframes dkhit { to { opacity: 0; } }
+.dk-ic { font-size: clamp(22px, 30cqmin, 64px); line-height: 1; }
+.dk-lb { font-size: clamp(12px, 9cqmin, 16px); font-weight: 600; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+.dk-empty { grid-column: 1 / -1; align-self: center; text-align: center; color: #999; padding: 20px; }
+
+/* ================= Eklenti pencereleri (varsayılan görünüm) ================= */
+.win.plugin { background: #1f1f1f; color: #f3f3f3; }
+.pl-tb { background: #2b2b2b; }
+.pl-icon { font-size: 13px; }
+.pl-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }

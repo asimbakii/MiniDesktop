@@ -1,5 +1,6 @@
 /* ============ Temel ============ */
 :root {
+  --accent: #4cc2ff;
   --gap: 10px;
   --radius: 10px;
   --tb-h: 46px;
@@ -27,17 +28,17 @@ svg { display: block; }
 .pair-card p { color: #b3b3b8; margin: 0 0 18px; }
 #pair-form { display: flex; gap: 10px; }
 #pair-pin { flex: 1; min-width: 0; font: 600 28px/1 var(--font); letter-spacing: 8px; text-align: center; padding: 12px; border-radius: 10px; border: 1px solid #3a3a3c; background: #111; color: #fff; }
-#pair-form button { padding: 0 22px; border-radius: 10px; background: #4cc2ff; color: #000; font-weight: 600; }
+#pair-form button { padding: 0 22px; border-radius: 10px; background: var(--accent); color: #000; font-weight: 600; }
 .err { color: #ff6b6b !important; min-height: 1.2em; margin: 12px 0 0 !important; }
 
 /* ============ Masaüstü ============ */
 #desk { position: fixed; inset: 0; display: flex; flex-direction: column; }
 .windows {
-  flex: 1; min-height: 0; padding: var(--gap); gap: var(--gap);
-  display: grid; grid-template-columns: 1.22fr 1fr; grid-template-rows: 1fr 1fr;
-  grid-template-areas: "music discord" "stats mixer";
+  flex: 1; min-height: 0; padding: var(--gap); gap: var(--gap); position: relative;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr));
 }
-.music { grid-area: music; } .discord { grid-area: discord; } .taskmgr { grid-area: stats; } .mixer { grid-area: mixer; }
+.windows > .win { position: relative; }
+.windows > .win.off { display: none; }
 
 .win { min-height: 0; min-width: 0; display: flex; flex-direction: column; border-radius: var(--radius); overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.06); }
 .titlebar { flex: none; height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .1px; }
@@ -49,8 +50,8 @@ svg { display: block; }
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
   body { overflow: auto; }
   #desk { position: static; min-height: 100%; }
-  .windows { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "music" "discord" "stats" "mixer"; }
-  .win { min-height: 320px; }
+  .windows { grid-template-columns: 1fr; grid-template-rows: none; }
+  .windows > .win { grid-column: auto !important; grid-row: auto !important; min-height: 320px; }
   .taskbar { position: sticky; bottom: 0; }
 }
 
@@ -58,7 +59,7 @@ svg { display: block; }
 .music { --m-bg: #030303; --m-bg2: #0f0f0f; --m-accent: #ff0000; --m-text: #fff; --m-sub: #aaaaaa; background: var(--m-bg); color: var(--m-text); }
 .music .titlebar { background: var(--m-bg2); }
 .music.theme-spotify { --m-bg: #121212; --m-bg2: #000; --m-accent: #1ed760; --m-sub: #b3b3b3; }
-.music.theme-generic { --m-bg: #1b1d22; --m-bg2: #14161a; --m-accent: #4cc2ff; --m-sub: #a7adb8; }
+.music.theme-generic { --m-bg: #1b1d22; --m-bg2: #14161a; --m-accent: var(--accent); --m-sub: #a7adb8; }
 .ytm-logo { width: 16px; height: 16px; border-radius: 50%; background: #ff0000; position: relative; }
 .ytm-logo::after { content: ""; position: absolute; left: 6px; top: 4.5px; border-left: 6px solid #fff; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent; }
 .sp-logo { width: 16px; height: 16px; border-radius: 50%; background: #1ed760; }
@@ -106,7 +107,7 @@ svg { display: block; }
 .m-vol:has(input[disabled]) { opacity: .4; }
 
 /* ============ Range (ortak) ============ */
-input[type=range] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; margin: 0; --acc: #4cc2ff; --pct: 50%; touch-action: none; }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; margin: 0; --acc: var(--accent); --pct: 50%; touch-action: none; }
 input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--acc) var(--pct), rgba(255,255,255,.22) var(--pct)); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--acc); border: 4px solid #454545; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
 .music input[type=range]::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -4px; border: 0; }
@@ -184,6 +185,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px;
 .tm-tb { background: #202020; color: #fff; font-weight: 400; border-bottom: 1px solid #2d2d2d; }
 .tm-tab { margin-left: 10px; color: #9a9a9a; }
 .tm-logo { width: 14px; height: 14px; border-radius: 3px; background: linear-gradient(180deg, #4cc2ff 0 40%, #2a2a2a 40%); border: 1px solid #4cc2ff; }
+.taskmgr { container: tm / size; }
 .rings { flex: 1; min-height: 0; container-type: size; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; gap: 8px; padding: 10px 14px; }
 .ring { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
 .ring .g { position: relative; width: min(100%, 64cqh, 170px); aspect-ratio: 1; }
@@ -288,7 +290,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px;
 .off-card ul { margin: 0 0 12px; padding-left: 20px; color: #e5e5ea; line-height: 1.6; }
 .off-card code { background: #111; padding: 2px 6px; border-radius: 4px; }
 .off-addr { font-size: 12px; }
-.off-spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #3a3a3c; border-top-color: #4cc2ff; animation: spin 1s linear infinite; }
+.off-spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #3a3a3c; border-top-color: var(--accent); animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 #toast { position: fixed; left: 50%; bottom: calc(var(--tb-h) + 14px); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #2b2b2b; border: 1px solid #3a3a3a; padding: 10px 16px; border-radius: 8px; max-width: calc(100% - 32px); transition: .25s; font-size: 13px; }
@@ -296,3 +298,10 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px;
 
 /* Kısayol modunda dokunma geri bildirimi */
 .dc-btn.flash, #b-mic.flash { background: rgba(88,101,242,.35) !important; color: #fff; transition: background .1s; }
+
+/* Performans penceresi dar/uzunsa halkalar 2x2 (bu kural dosyanın sonunda kalmalı) */
+@container tm (aspect-ratio < 1.6) {
+  .rings { grid-template-columns: repeat(2, 1fr); }
+  .ring .g { width: min(100%, 34cqh, 230px); }
+  .ring .num b { font-size: clamp(20px, 6cqh, 48px); }
+}

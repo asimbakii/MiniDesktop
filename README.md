@@ -77,6 +77,26 @@ A Windows-style **lock screen** with clock, weather and now playing; a dimmed re
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+### 🧩 Your layout
+**Drag, resize, add and remove** windows right on the tablet, per mode, across **several pages** (swipe between them). Any window works in any mode.
+
+</td>
+<td valign="top">
+
+### 🎛️ Buttons
+A **Stream Deck-style** panel: shortcuts, apps, URLs, commands, media, mode switches and multi-step **macros** — defined on the PC, pressed on the tablet.
+
+</td>
+<td valign="top">
+
+### 🎨 Themes &amp; plugins
+Accent color, wallpapers (or your own image), size, spacing and corners. Add new windows with **plugins** — a folder with a bit of JS and optional Python.
+
+</td>
+</tr>
 </table>
 
 ---
@@ -191,7 +211,7 @@ Portrait and landscape are both supported; the layout stacks into a single colum
 | **Clipboard** (Win+V look) | Recent PC clipboard items, saved snippets, and a box to send text from the tablet to the PC clipboard. Password-manager content is skipped and token-like text is masked. |
 | **Dev tools** | UUID generator, Unix timestamp converter, JWT decoder, Base64 and URL encode/decode — with *copy to PC* buttons. |
 
-Music shrinks into a mini player in the taskbar; Discord mic and unread badge also move to the taskbar.
+Whenever the music or Discord window isn't on screen, a mini player, the Discord mic button and the unread badge appear in the taskbar.
 </details>
 
 <details>
@@ -201,6 +221,15 @@ Music shrinks into a mini player in the taskbar; Discord mic and unread badge al
 - **Night mode** dims the screen and shows a dim red clock after one minute; it can turn on automatically during set hours.
 - **Lock screen** after a few idle minutes (configurable), with burn-in protection.
 - **Power menu**: lock, sleep, restart, shut down — each needs two taps.
+</details>
+
+<details>
+<summary><b>Customization</b> — layout editor, buttons, themes, plugins</summary>
+
+- **Layout editor** (Start → *Edit layout*): every mode is a 12 × 8 grid with up to 6 pages. Drag windows, resize them from the corner, remove them or add any window — including developer windows in Normal mode, or the Buttons panel in Game mode. Pages are switched with the dots in the taskbar or by swiping a title bar. The layout is stored on the PC, so every tablet gets it; on a phone or in portrait the windows simply stack.
+- **Buttons** (Stream Deck-style): each button runs one or more actions in order — keyboard shortcut, open an app / file / URL, run a command, a developer command button with output, media, volume, Discord mute/deafen, switch mode, paste text, power, wait. Buttons are defined in the admin panel (with a *Test* button); the tablet can only press them. Sensible defaults are included.
+- **Appearance** (Start → *Appearance*): accent color, wallpaper (album art, five presets or your own image uploaded in the admin panel), size 75–140 %, spacing and corner style.
+- **Plugins**: a plugin adds a window. It is a folder with `manifest.json`, `widget.js` and an optional `provider.py` that runs on the PC; settings are edited in the admin panel. The bundled **Notes** plugin (a to-do list) is the reference — see the **[plugin guide](docs/PLUGINS.md)**.
 </details>
 
 <details>
@@ -284,7 +313,8 @@ python3 tests/linux_smoke.py       # the CI smoke test (needs a session bus, Pul
 MiniDesktop/
 ├─ app/            PC tray app (tkinter + pystray) and exe entry point (launcher.py)
 ├─ server/         FastAPI server: media, audio, stats, Discord, Social SDK, modes, dev tools, admin panel
-├─ web/            Tablet web app (vanilla HTML/CSS/JS, no build step)
+├─ web/            Tablet web app (vanilla HTML/CSS/JS, no build step; layout.js = layout engine)
+├─ plugins/        Bundled plugins (Notes) — see docs/PLUGINS.md
 ├─ bridge/         Discord Social SDK bridge (C++, CMake)
 ├─ installer/      Inno Setup script (Windows)
 ├─ tools/          setup.ps1, build.ps1, Claude Code hook, social preview generator

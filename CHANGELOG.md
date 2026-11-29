@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.2.0] - 2026-11-29
+### Added
+- **Layout editor** on the tablet (Start → Edit layout): drag, resize, add and remove windows on a 12 × 8 grid, per mode,
+  with up to 6 pages (taskbar dots or swipe). Any window can be used in any mode. Layouts are stored on the PC.
+- **Buttons** window (Stream Deck-style) with multi-action macros: shortcuts, open app/file/URL, commands, media, volume,
+  Discord, mode, paste text, power, wait. Edited in the admin panel; default buttons included.
+- **Appearance**: accent color, wallpapers (presets or your own image), size, spacing and corners.
+- **Plugins**: add windows with a folder (`manifest.json`, `widget.js`, optional Python `provider.py`); settings in the admin
+  panel; bundled **Notes** plugin; [plugin guide](docs/PLUGINS.md).
+- More keys for shortcuts: Esc, Tab, Enter, Backspace, arrows, Print Screen, media and volume keys.
+
+### Changed
+- The taskbar mini player, Discord mic button and unread badge appear whenever those windows aren't on screen (not only in
+  Developer mode). Developer data (git, processes, clipboard) is collected only while one of those windows is in the layout.
+- The tablet always revalidates its files, so it picks up a new version right after an update.
+
 ## [1.1.0] - 2026-11-24
 ### Added
 - **Linux support** (X11 and Wayland): MPRIS media control, PulseAudio/PipeWire mixer, clipboard (wl-clipboard/xclip),

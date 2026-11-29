@@ -240,3 +240,40 @@ def power(action: str):
         subprocess.Popen(["shutdown", "/s", "/t", "3"], creationflags=flags)
     else:
         raise ValueError(t("Bilinmeyen güç işlemi"))
+
+
+def open_target(value: str):
+    """Özel buton: dosya, klasör, adres ya da uygulama aç."""
+    import re
+    import shlex
+    import shutil
+    value = value.strip().strip('"') if value.count('"') == 2 and value.startswith('"') and value.endswith('"') else value.strip()
+    is_url = re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]{1,30}:", value) and not re.match(r"^[a-zA-Z]:[\/]", value)
+    if WINDOWS:
+        if is_url or os.path.exists(os.path.expandvars(value)):
+            os.startfile(os.path.expandvars(value))  # noqa: S606
+            return
+        exe = shutil.which(value.split()[0]) if value.split() else None
+        if not exe:
+            raise ValueError(t("Bulunamadı: {v}", v=value))
+        subprocess.Popen(value, shell=True, creationflags=NO_WINDOW)
+        return
+    path = os.path.expanduser(value)
+    if is_url or os.path.exists(path):
+        subprocess.Popen(["xdg-open", value if is_url else path], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    args = shlex.split(value)
+    if not args or not shutil.which(args[0]):
+        raise ValueError(t("Bulunamadı: {v}", v=value))
+    subprocess.Popen(args, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def run_detached(command: str):
+    """Özel buton: komutu arka planda, çıktısız çalıştır."""
+    if WINDOWS:
+        subprocess.Popen(command, shell=True, creationflags=NO_WINDOW,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        subprocess.Popen(command, shell=True, start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
