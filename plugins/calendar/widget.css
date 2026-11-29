@@ -1,0 +1,26 @@
+#w-p-calendar { background: #1f1f1f; color: #fff; }
+#w-p-calendar .titlebar { background: #0f6cbd; }
+#w-p-calendar .pl-body { padding: 12px; gap: 10px; }
+.cal-top { display: flex; align-items: center; gap: 12px; }
+.cal-today { display: flex; align-items: center; gap: 10px; flex: none; }
+.cal-today b { font-size: 34px; font-weight: 600; line-height: 1; }
+.cal-today span { font-size: 13px; color: #c8c8c8; text-transform: capitalize; line-height: 1.25; max-width: 110px; }
+.cal-next { flex: 1; min-width: 0; }
+.cal-nextbox { display: flex; flex-direction: column; padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--c) 18%, #262626); border-left: 4px solid var(--c); }
+.cal-nextbox.now { background: color-mix(in srgb, var(--c) 30%, #262626); }
+.cal-when { font-size: 11px; color: #ddd; text-transform: uppercase; letter-spacing: .3px; }
+.cal-nextbox b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.cal-day { margin: 8px 2px 2px; font-size: 12px; font-weight: 600; color: #9cc8f0; text-transform: capitalize; }
+.cal-day:first-child { margin-top: 0; }
+.cal-ev { display: grid; grid-template-columns: 4px 56px 1fr; gap: 10px; align-items: center; padding: 8px 10px 8px 0; border-radius: 6px; background: #2a2a2a; overflow: hidden; }
+.cal-ev i { align-self: stretch; background: var(--c); }
+.cal-ev.now { background: color-mix(in srgb, var(--c) 20%, #2a2a2a); }
+.cal-ev.past { opacity: .5; }
+.cal-time { display: flex; flex-direction: column; font-size: 12px; font-variant-numeric: tabular-nums; }
+.cal-time small { color: #9a9a9a; font-size: 11px; }
+.cal-info { min-width: 0; display: flex; flex-direction: column; }
+.cal-info b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-info span { font-size: 12px; color: #a8a8a8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-empty { margin: auto; text-align: center; color: #9a9a9a; padding: 20px; line-height: 1.5; }
+.cal-err { font-size: 12px; color: #ff99a4; padding: 4px 2px; }

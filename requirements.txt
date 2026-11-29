@@ -5,6 +5,9 @@ nvidia-ml-py
 qrcode
 pillow
 pystray
+# Takvim eklentisi: ICS ve tekrarlayan etkinlikler
+icalendar
+recurring-ical-events
 
 # Windows: medya oturumları (WinRT) ve ses mikseri (Core Audio)
 winrt-runtime; sys_platform == "win32"
@@ -12,6 +15,10 @@ winrt-Windows.Foundation; sys_platform == "win32"
 winrt-Windows.Foundation.Collections; sys_platform == "win32"
 winrt-Windows.Media.Control; sys_platform == "win32"
 winrt-Windows.Storage.Streams; sys_platform == "win32"
+# Bildirim eklentisi: Windows bildirim merkezini okuma
+winrt-Windows.UI.Notifications; sys_platform == "win32"
+winrt-Windows.UI.Notifications.Management; sys_platform == "win32"
+winrt-Windows.ApplicationModel; sys_platform == "win32"
 pycaw; sys_platform == "win32"
 comtypes; sys_platform == "win32"
 

@@ -37,6 +37,8 @@ Say 'PyInstaller calisiyor (birkac dakika surebilir)...'
     --collect-all winrt `
     --collect-submodules uvicorn `
     --collect-submodules pycaw `
+    --collect-all icalendar --collect-all recurring_ical_events --collect-all x_wr_timezone --collect-all tzdata `
+    --collect-submodules dateutil --hidden-import urllib.request --hidden-import zoneinfo --hidden-import http.client `
     --hidden-import pystray._win32 `
     --exclude-module media_linux --exclude-module audio_linux --exclude-module clipboard_linux `
     --exclude-module dbus_next --exclude-module pulsectl `

@@ -23,6 +23,7 @@ def _it(w, x, y, cw, ch):
 NORMAL = [
     {"items": [_it("music", 0, 0, 7, 4), _it("discord", 7, 0, 5, 4), _it("stats", 0, 4, 7, 4), _it("mixer", 7, 4, 5, 4)]},
     {"items": [_it("deck", 0, 0, 8, 8), _it("p-notes", 8, 0, 4, 8)]},
+    {"items": [_it("p-calendar", 0, 0, 4, 8), _it("p-focus", 4, 0, 4, 8), _it("p-notifications", 8, 0, 4, 8)]},
 ]
 DEFAULT_LAYOUTS = {
     "normal": NORMAL,

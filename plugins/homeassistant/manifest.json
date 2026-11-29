@@ -1,0 +1,24 @@
+{
+  "id": "homeassistant",
+  "name": { "en": "Home Assistant", "tr": "Home Assistant" },
+  "description": {
+    "en": "Lights, switches, scenes, climate and sensors from your Home Assistant as touch tiles.",
+    "tr": "Home Assistant'taki ışıklar, prizler, sahneler, klima ve sensörler dokunmatik kutucuklar olarak."
+  },
+  "version": "1.0.0",
+  "author": "MiniDesktop",
+  "icon": "🏠",
+  "size": [5, 5],
+  "js": "widget.js",
+  "css": "widget.css",
+  "provider": "provider.py",
+  "settings": [
+    { "key": "url", "type": "url", "default": "", "label": { "en": "Home Assistant address", "tr": "Home Assistant adresi" },
+      "help": { "en": "e.g. http://homeassistant.local:8123", "tr": "örn. http://homeassistant.local:8123" } },
+    { "key": "token", "type": "password", "default": "", "label": { "en": "Long-lived access token", "tr": "Uzun ömürlü erişim anahtarı (token)" },
+      "help": { "en": "Home Assistant → your profile → Security → Long-lived access tokens → Create token. It stays on this PC.", "tr": "Home Assistant → profilin → Güvenlik → Uzun ömürlü erişim anahtarları → Anahtar oluştur. Bu PC'de kalır, tablete gönderilmez." } },
+    { "key": "entities", "type": "textarea", "default": "", "label": { "en": "Entities (one entity_id per line, optional)", "tr": "Cihazlar (her satıra bir entity_id, isteğe bağlı)" },
+      "help": { "en": "e.g. light.living_room. Empty: lights, switches, scenes, scripts, climate, covers and locks are picked automatically (up to 24).", "tr": "örn. light.salon. Boş bırakırsan ışıklar, prizler, sahneler, betikler, klima, panjur ve kilitler kendiliğinden seçilir (en fazla 24)." } },
+    { "key": "poll", "type": "number", "default": 5, "label": { "en": "Refresh every (seconds)", "tr": "Yenileme aralığı (saniye)" } }
+  ]
+}

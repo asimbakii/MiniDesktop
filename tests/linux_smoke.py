@@ -258,6 +258,7 @@ async def test_server():
         except urllib.error.HTTPError as e:
             assert e.code == 400
         ok("buttons: save, run, reject unknown keys")
+        await test_app_plugins(token)
         admin = await asyncio.to_thread(lambda: urllib.request.urlopen("http://127.0.0.1:8799/admin", timeout=5).read())
         assert b"data-lang" in admin
         ok("server: admin page with language")
@@ -267,6 +268,107 @@ async def test_server():
     finally:
         if proc.poll() is None:
             proc.kill()
+
+
+class FakeNotifyd(ServiceInterface):
+    """Stands in for the desktop's notification daemon (org.freedesktop.Notifications)."""
+
+    def __init__(self):
+        super().__init__("org.freedesktop.Notifications")
+        self.n = 0
+
+    @method()
+    def Notify(self, app: "s", replaces: "u", icon: "s", summary: "s", body: "s", actions: "as", hints: "a{sv}", timeout: "i") -> "u":
+        self.n += 1
+        return self.n
+
+    @method()
+    def GetCapabilities(self) -> "as":
+        return ["body"]
+
+    @method()
+    def GetServerInformation(self) -> "ssss":
+        return ["fake", "ci", "1", "1.2"]
+
+
+async def wait_state(ws, pred, timeout=20):
+    end = time.time() + timeout
+    last = None
+    while time.time() < end:
+        try:
+            m = json.loads(await asyncio.wait_for(ws.recv(), max(0.1, end - time.time())))
+        except asyncio.TimeoutError:
+            break
+        if m.get("type") == "error":
+            raise AssertionError(m)
+        if m.get("type") == "state":
+            last = m
+            if pred(m):
+                return m
+    raise AssertionError(f"timed out; last plugins state: {json.dumps((last or {}).get('plugins'), ensure_ascii=False)[:1500]}")
+
+
+async def test_app_plugins(token):
+    """v1.3 plugins: notifications (D-Bus), calendar (.ics), Home Assistant (fake API), focus timer."""
+    import websockets
+    sys.path.insert(0, str(ROOT / "tests"))
+    import fake_ha
+    import make_ics
+    fake_ha.start(8797)
+    ics = DATA / "sample.ics"
+    make_ics.make(str(ics))
+    await asyncio.to_thread(http, "/api/admin/plugins", {"action": "settings", "id": "calendar", "value": {"calendars": f"Work | {ics}"}})
+    await asyncio.to_thread(http, "/api/admin/plugins", {"action": "settings", "id": "homeassistant",
+                                                         "value": {"url": "http://127.0.0.1:8797", "token": fake_ha.TOKEN, "poll": 2}})
+    info = await asyncio.to_thread(http, "/api/admin/info")
+    ha_admin = next(p for p in info["plugins"] if p["id"] == "homeassistant")
+    assert next(s for s in ha_admin["settings"] if s["key"] == "token")["value"] == "••••••", "token must not be echoed"
+
+    sender = await MessageBus().connect()
+    async with websockets.connect(f"ws://127.0.0.1:8799/ws?token={token}") as ws:
+        # takvim: tekrarlayan etkinlik açılır, iptal edilen gösterilmez, 15 dk içindeki toplantı rozet olur
+        st = await wait_state(ws, lambda m: ((m.get("plugins") or {}).get("calendar") or {}).get("events"))
+        cal = st["plugins"]["calendar"]
+        titles = [e["title"] for e in cal["events"]]
+        assert "Design review" in titles and titles.count("Stand-up") >= 5 and "Cancelled thing" not in titles, titles
+        assert any(e["all_day"] and e["title"] == "Release day" for e in cal["events"])
+        assert cal["badge"] == 1 and cal["badge_title"] == "Design review", cal
+        ok("calendar: .ics with recurring, all-day and cancelled events; meeting badge")
+
+        # Home Assistant: kutucuklar ve komut
+        st = await wait_state(ws, lambda m: ((m.get("plugins") or {}).get("homeassistant") or {}).get("entities"))
+        ents = {e["id"]: e for e in st["plugins"]["homeassistant"]["entities"]}
+        assert ents["light.desk"]["brightness"] == 50 and ents["switch.fan"]["state"] == "off", ents
+        await ws.send(json.dumps({"type": "cmd", "target": "plugin", "plugin": "homeassistant", "action": "toggle", "value": {"id": "switch.fan"}}))
+        await ws.send(json.dumps({"type": "cmd", "target": "plugin", "plugin": "homeassistant", "action": "brightness", "value": {"id": "light.desk", "value": 30}}))
+        await wait_state(ws, lambda m: {e["id"]: e for e in m["plugins"]["homeassistant"]["entities"]}["switch.fan"]["state"] == "on"
+                         and {e["id"]: e for e in m["plugins"]["homeassistant"]["entities"]}["light.desk"].get("brightness") == 30)
+        assert ("light", "turn_on", {"entity_id": "light.desk", "brightness_pct": 30}) in fake_ha.CALLS, fake_ha.CALLS
+        ok("homeassistant: entities, toggle and brightness via the REST API")
+
+        # bildirimler: masaüstünün bildirim sunucusuna giden Notify çağrısı yakalanır
+        from dbus_next import Message
+        await sender.call(Message(destination="org.freedesktop.Notifications", path="/org/freedesktop/Notifications",
+                                  interface="org.freedesktop.Notifications", member="Notify", signature="susssasa{sv}i",
+                                  body=["Thunderbird", 0, "", "CI ping", "Hello from CI", [], {}, 5000]))
+        st = await wait_state(ws, lambda m: any(i["title"] == "CI ping" for i in ((m.get("plugins") or {}).get("notifications") or {}).get("items", [])))
+        nf = st["plugins"]["notifications"]
+        item = next(i for i in nf["items"] if i["title"] == "CI ping")
+        assert item["app"] == "Thunderbird" and item["body"] == "Hello from CI" and nf["badge"] >= 1, nf
+        await ws.send(json.dumps({"type": "cmd", "target": "plugin", "plugin": "notifications", "action": "dismiss", "value": item["id"]}))
+        await wait_state(ws, lambda m: not any(i["title"] == "CI ping" for i in m["plugins"]["notifications"]["items"]))
+        ok("notifications: D-Bus Notify captured and dismissed")
+
+        # odak sayacı
+        await ws.send(json.dumps({"type": "cmd", "target": "plugin", "plugin": "focus", "action": "start"}))
+        st = await wait_state(ws, lambda m: m["plugins"]["focus"]["running"])
+        fo = st["plugins"]["focus"]
+        assert fo["phase"] == "focus" and 1490 < fo["remaining"] <= 1500 and fo["badge"] == 25, fo
+        await ws.send(json.dumps({"type": "cmd", "target": "plugin", "plugin": "focus", "action": "skip"}))
+        st = await wait_state(ws, lambda m: m["plugins"]["focus"]["phase"] == "short")
+        assert st["plugins"]["focus"]["today"]["sessions"] == 0 and not st["plugins"]["focus"]["running"]
+        ok("focus: start, countdown, skip (not counted)")
+    sender.disconnect()
 
 
 def test_tray_app():
@@ -288,6 +390,8 @@ def test_tray_app():
 async def main():
     print(f"Linux smoke test — Python {sys.version.split()[0]}", flush=True)
     bus, player = await start_fake_player()
+    bus.export("/org/freedesktop/Notifications", FakeNotifyd())
+    await bus.request_name("org.freedesktop.Notifications")
     await test_media(player)
     await test_audio()
     test_desktop_bits()

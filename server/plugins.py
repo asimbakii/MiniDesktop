@@ -261,6 +261,16 @@ class Plugins:
         self.push()
         return r
 
+    async def asset(self, pid: str, name: str):
+        """Sağlayıcının tablete sunduğu dosya (ör. uygulama simgesi): provider.asset(name) -> (bytes, mime) | None"""
+        p = self.items.get(pid)
+        if not p or not p.provider or not hasattr(p.provider, "asset"):
+            return None
+        r = p.provider.asset(name)
+        if asyncio.iscoroutine(r):
+            r = await r
+        return r
+
     def file(self, pid: str, name: str) -> Path | None:
         p = self.items.get(pid)
         if not p or not p.enabled:

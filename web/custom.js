@@ -190,9 +190,34 @@ function fitDeck() {
 new ResizeObserver(() => fitDeck()).observe($("#deck-body"));
 
 /* ================= Giriş noktası ================= */
+/* Eklenti rozetleri: penceresi ekranda olmayan eklentinin state.badge sayısı görev çubuğunda */
+let badgeSig = "";
+function renderPluginBadges(st) {
+  const items = [];
+  for (const [pid, data] of Object.entries(st.plugins || {})) {
+    const id = "p-" + pid;
+    const n = data && +data.badge;
+    if (n > 0 && WIDGETS[id] && !WIDGETS[id].gone && !isVisible(id)) items.push([id, n, data.badge_title || ""]);
+  }
+  const sig = JSON.stringify(items);
+  if (sig === badgeSig) return;
+  badgeSig = sig;
+  let box = $("#pl-chips");
+  if (!box) { box = el("span", "pl-chips"); box.id = "pl-chips"; $("#conn").before(box); }
+  box.replaceChildren();
+  for (const [id, n, title] of items) {
+    const b = el("button", "tb-chip pl-chip");
+    b.append(el("span", "pl-chip-ic", WIDGETS[id].icon), el("b", null, n > 99 ? "99+" : String(n)));
+    b.title = title || WIDGETS[id].name;
+    b.onclick = () => gotoWidget(id);
+    box.append(b);
+  }
+}
+
 function renderCustom(st) {
   const ui = st.ui || {};
   if (ui.theme && !themeSendTimer) applyTheme(ui.theme); // gönderilmemiş yerel değişikliği ezme
   if (isVisible("deck")) renderDeck(st.deck);
   renderPlugins(st);
+  renderPluginBadges(st);
 }

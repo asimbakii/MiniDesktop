@@ -240,6 +240,20 @@ async def api_wallpaper(token: str = "", v: str = ""):
     return FileResponse(layouts.wallpaper_path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=31536000"})
 
 
+@app.get("/api/plugin-asset/{pid}/{name}")
+async def plugin_asset(pid: str, name: str, token: str = ""):
+    if not pairing.check(token):
+        raise HTTPException(401)
+    try:
+        r = await plugins.asset(pid, name)
+    except Exception:
+        r = None
+    if not r:
+        raise HTTPException(404)
+    data, mime = r
+    return Response(data, media_type=mime, headers={"Cache-Control": "private, max-age=86400"})
+
+
 @app.get("/plugins/{pid}/{name:path}")
 async def plugin_file(pid: str, name: str):
     f = plugins.file(pid, name)

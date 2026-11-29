@@ -1,0 +1,24 @@
+{
+  "id": "notifications",
+  "name": { "en": "Notifications", "tr": "Bildirimler" },
+  "description": {
+    "en": "Your PC's notifications (WhatsApp, Teams, Slack, Outlook, …) on the tablet. Dismissing one here also removes it from the PC.",
+    "tr": "PC'deki bildirimler (WhatsApp, Teams, Slack, Outlook, …) tablette. Burada kapattığın bildirim PC'den de silinir."
+  },
+  "version": "1.0.0",
+  "author": "MiniDesktop",
+  "icon": "🔔",
+  "size": [4, 6],
+  "js": "widget.js",
+  "css": "widget.css",
+  "provider": "provider.py",
+  "settings": [
+    { "key": "show_content", "type": "bool", "default": true,
+      "label": { "en": "Show message text on the tablet", "tr": "Mesaj metinlerini tablette göster" },
+      "help": { "en": "Turn off to show only the app name and time.", "tr": "Kapatırsan sadece uygulama adı ve saat görünür." } },
+    { "key": "exclude", "type": "textarea", "default": "",
+      "label": { "en": "Hide these apps (one per line)", "tr": "Bu uygulamaları gizle (her satıra bir tane)" } },
+    { "key": "keep", "type": "number", "default": 50,
+      "label": { "en": "Maximum notifications", "tr": "En fazla bildirim" } }
+  ]
+}

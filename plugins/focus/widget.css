@@ -1,0 +1,26 @@
+#w-p-focus { --fo: #e0607e; background: #1c1c1c; color: #fff; }
+#w-p-focus[data-phase="short"] { --fo: #4ade80; }
+#w-p-focus[data-phase="long"] { --fo: #4cc2ff; }
+#w-p-focus .titlebar { background: #161616; }
+#w-p-focus .pl-body { container-type: size; align-items: center; justify-content: space-evenly; padding: 10px; gap: 6px; }
+#w-p-focus.fo-flash { animation: foflash 1.2s 3; }
+@keyframes foflash { 50% { box-shadow: 0 0 0 4px var(--fo), 0 8px 30px rgba(0,0,0,.45); } }
+.fo-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: #262626; }
+.fo-tabs button { padding: 6px 10px; border-radius: 6px; font-size: 12px; color: #bbb; white-space: nowrap; }
+.fo-tabs button.on { background: #3a3a3a; color: #fff; font-weight: 600; }
+.fo-ring { position: relative; width: min(78cqw, 58cqh); aspect-ratio: 1; }
+.fo-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.fo-ring circle { fill: none; stroke-width: 10; }
+.fo-ring .bg { stroke: #2e2e2e; }
+.fo-ring .fg { stroke: var(--fo); stroke-linecap: round; transition: stroke-dashoffset .5s linear, stroke .3s; }
+.fo-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.fo-time { font-size: clamp(26px, 15cqmin, 64px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+.fo-phase { font-size: 13px; color: #bbb; }
+.fo-dots { display: flex; gap: 5px; margin-top: 4px; }
+.fo-dots i { width: 8px; height: 8px; border-radius: 50%; background: #3a3a3a; }
+.fo-dots i.done { background: var(--fo); }
+.fo-dots i.cur { background: transparent; box-shadow: inset 0 0 0 2px var(--fo); }
+.fo-ctl { display: flex; align-items: center; gap: 14px; }
+.fo-ctl .fo-main { min-width: 120px; height: 42px; padding: 0 22px; border-radius: 21px; background: var(--fo); color: #000; font-weight: 700; font-size: 15px; }
+.fo-ctl .fo-reset, .fo-ctl .fo-skip { width: 42px; height: 42px; border-radius: 50%; background: #2d2d2d; font-size: 18px; }
+.fo-today { font-size: 12px; color: #9a9a9a; }

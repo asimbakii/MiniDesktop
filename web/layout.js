@@ -45,6 +45,8 @@ function pluginApi(pid) {
     locale: LOCALE,
     get state() { return lastState; },
     get visible() { return isVisible("p-" + pid); },
+    /** provider.asset(name) ile sunulan dosyanın adresi (ör. simgeler) */
+    assetUrl: (name) => `/api/plugin-asset/${encodeURIComponent(pid)}/${encodeURIComponent(name)}?token=${encodeURIComponent(token)}`,
     setTitle(text) {
       const w = winEl("p-" + pid);
       if (w) w.querySelector(".pl-title").textContent = text;

@@ -1,0 +1,25 @@
+{
+  "id": "calendar",
+  "name": { "en": "Calendar", "tr": "Takvim" },
+  "description": {
+    "en": "Your upcoming events from Google Calendar, Outlook or any .ics feed, with a countdown to the next meeting.",
+    "tr": "Google Takvim, Outlook ya da herhangi bir .ics kaynağından yaklaşan etkinliklerin; sıradaki toplantıya geri sayım."
+  },
+  "version": "1.0.0",
+  "author": "MiniDesktop",
+  "icon": "📅",
+  "size": [4, 6],
+  "js": "widget.js",
+  "css": "widget.css",
+  "provider": "provider.py",
+  "settings": [
+    { "key": "calendars", "type": "textarea", "default": "",
+      "label": { "en": "Calendars (one per line: Name | address)", "tr": "Takvimler (her satıra bir tane: Ad | adres)" },
+      "help": {
+        "en": "Google Calendar: Settings → your calendar → “Secret address in iCal format”. Outlook: Settings → Calendar → Shared calendars → Publish → ICS link. A local .ics file path also works. The addresses stay on this PC.",
+        "tr": "Google Takvim: Ayarlar → takvimin → “iCal biçimindeki gizli adres”. Outlook: Ayarlar → Takvim → Paylaşılan takvimler → Yayımla → ICS bağlantısı. Yerel bir .ics dosya yolu da olur. Adresler bu PC'de kalır."
+      } },
+    { "key": "days", "type": "number", "default": 7, "label": { "en": "Days to show", "tr": "Gösterilecek gün sayısı" } },
+    { "key": "refresh", "type": "number", "default": 10, "label": { "en": "Refresh every (minutes)", "tr": "Yenileme aralığı (dakika)" } }
+  ]
+}

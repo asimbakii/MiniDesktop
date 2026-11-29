@@ -1,0 +1,25 @@
+#w-p-notifications { background: #202020; color: #fff; }
+#w-p-notifications .titlebar { background: #1c1c1c; }
+#w-p-notifications .pl-body { padding: 8px 10px 10px; gap: 8px; }
+.nf-head { display: flex; align-items: center; justify-content: space-between; min-height: 26px; padding: 0 4px; }
+.nf-count { font-size: 12px; color: #a0a0a0; }
+.nf-clear { font-size: 12px; padding: 4px 10px; border-radius: 4px; background: #2d2d2d; border: 1px solid #3a3a3a; }
+.nf-clear:active { background: #3a3a3a; }
+.nf-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.nf-group { display: flex; flex-direction: column; gap: 4px; }
+.nf-app { display: flex; align-items: center; gap: 8px; padding: 2px 4px; font-size: 12px; color: #d0d0d0; }
+.nf-ic { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 4px; background: #3a3a3a; font-size: 10px; font-weight: 700; overflow: hidden; }
+.nf-ic img { width: 18px; height: 18px; object-fit: contain; }
+.nf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-card { position: relative; padding: 10px 38px 10px 12px; border-radius: 8px; background: #2b2b2b; border: 1px solid #1d1d1d; transition: opacity .2s, transform .2s; }
+.nf-card.gone { opacity: 0; transform: translateX(30px); }
+.nf-top { display: flex; align-items: baseline; gap: 8px; }
+.nf-top b { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-time { flex: none; font-size: 11px; color: #9a9a9a; }
+.nf-body { margin-top: 3px; font-size: 13px; color: #cfcfcf; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; }
+.nf-x { width: 28px; height: 28px; flex: none; border-radius: 4px; color: #bbb; font-size: 18px; line-height: 1; }
+.nf-x:active { background: #3a3a3a; }
+.nf-dis { position: absolute; top: 6px; right: 6px; }
+.nf-more { font-size: 12px; color: #9a9a9a; padding: 0 6px; }
+.nf-empty { margin: auto; text-align: center; color: #9a9a9a; padding: 20px; line-height: 1.5; }
+.nf-bell { font-size: 34px; opacity: .5; margin-bottom: 6px; }

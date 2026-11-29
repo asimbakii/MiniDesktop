@@ -1,0 +1,23 @@
+{
+  "id": "focus",
+  "name": { "en": "Focus", "tr": "Odak" },
+  "description": {
+    "en": "A Pomodoro focus timer: focus sessions with short and long breaks, and today's total.",
+    "tr": "Pomodoro odak sayacı: kısa ve uzun molalı odak oturumları, bugünün toplamı."
+  },
+  "version": "1.0.0",
+  "author": "MiniDesktop",
+  "icon": "⏳",
+  "size": [4, 5],
+  "js": "widget.js",
+  "css": "widget.css",
+  "provider": "provider.py",
+  "settings": [
+    { "key": "focus", "type": "number", "default": 25, "label": { "en": "Focus (minutes)", "tr": "Odak (dakika)" } },
+    { "key": "short_break", "type": "number", "default": 5, "label": { "en": "Short break (minutes)", "tr": "Kısa mola (dakika)" } },
+    { "key": "long_break", "type": "number", "default": 15, "label": { "en": "Long break (minutes)", "tr": "Uzun mola (dakika)" } },
+    { "key": "rounds", "type": "number", "default": 4, "label": { "en": "Focus sessions before a long break", "tr": "Uzun moladan önceki odak sayısı" } },
+    { "key": "auto_next", "type": "bool", "default": true, "label": { "en": "Start the next session automatically", "tr": "Sıradaki oturumu kendiliğinden başlat" } },
+    { "key": "sound", "type": "bool", "default": false, "label": { "en": "Play a short chime on the tablet when a session ends", "tr": "Oturum bitince tablette kısa bir ses çal" } }
+  ]
+}
