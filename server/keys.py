@@ -28,7 +28,9 @@ VK.update({f"f{i}": 0x6F + i for i in range(1, 25)})           # F1..F24
 VK.update({chr(c): c for c in range(ord("A"), ord("Z") + 1)})  # harfler
 VK.update({chr(c).lower(): c for c in range(ord("A"), ord("Z") + 1)})
 VK.update({str(d): 0x30 + d for d in range(10)})
-LABELS = {0x11: "Ctrl", 0x10: "Shift", 0x12: "Alt", 0x5B: "Win" if sys.platform == "win32" else "Super"}
+VK.update({"cmd": 0x5B, "command": 0x5B, "option": 0x12})  # macOS adları
+LABELS = {0x11: "Ctrl", 0x10: "Shift", 0x12: "Option" if sys.platform == "darwin" else "Alt",
+          0x5B: {"win32": "Win", "darwin": "Cmd"}.get(sys.platform, "Super")}
 
 
 def _names(combo: str) -> list[str]:
@@ -93,6 +95,37 @@ if sys.platform == "win32":
         for ev in [_event(k, True) for k in reversed(keys)]:
             user32.SendInput(1, ctypes.byref(ev), ctypes.sizeof(INPUT))
             time.sleep(0.015)
+
+# ------------------------------------------------------------------ macOS
+elif sys.platform == "darwin":
+    # AppleScript "System Events" sanal tuş kodları (ANSI klavye)
+    MAC_KEYS = {
+        "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12, "w": 13, "e": 14,
+        "r": 15, "y": 16, "t": 17, "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23, "9": 25, "7": 26, "8": 28, "0": 29,
+        "o": 31, "u": 32, "i": 34, "p": 35, "l": 37, "j": 38, "k": 40, "n": 45, "m": 46,
+        "enter": 36, "tab": 48, "space": 49, "backspace": 51, "esc": 53, "delete": 117, "insert": 114, "home": 115,
+        "end": 119, "pageup": 116, "pagedown": 121, "left": 123, "right": 124, "down": 125, "up": 126,
+        "f1": 122, "f2": 120, "f3": 99, "f4": 118, "f5": 96, "f6": 97, "f7": 98, "f8": 100, "f9": 101, "f10": 109,
+        "f11": 103, "f12": 111, "f13": 105, "f14": 107, "f15": 113, "f16": 106, "f17": 64, "f18": 79, "f19": 80, "f20": 90,
+    }
+    MAC_MODS = {"ctrl": "control down", "control": "control down", "shift": "shift down", "alt": "option down",
+                "option": "option down", "win": "command down", "super": "command down", "cmd": "command down",
+                "command": "command down"}
+
+    def send(combo: str):
+        names = _names(combo)
+        mods = [MAC_MODS[n] for n in names if n in MAC_MODS]
+        keys = [n for n in names if n not in MAC_MODS]
+        if len(keys) != 1 or keys[0] not in MAC_KEYS:
+            raise RuntimeError(t("Bu kısayol macOS'ta gönderilemiyor: {combo}", combo=combo))
+        using = f" using {{{', '.join(mods)}}}" if mods else ""
+        r = subprocess.run(["osascript", "-e", f'tell application "System Events" to key code {MAC_KEYS[keys[0]]}{using}'],
+                           capture_output=True, timeout=5)
+        if r.returncode != 0:
+            err = r.stderr.decode("utf-8", "replace")
+            if "1002" in err or "not allowed" in err or "izin" in err:
+                raise RuntimeError(t("macOS izin vermedi: Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik'te MiniDesktop'ı (ya da Terminal'i) aç."))
+            raise RuntimeError(err.strip()[:200])
 
 # ------------------------------------------------------------------ Linux
 else:

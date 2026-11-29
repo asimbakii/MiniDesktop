@@ -5,3 +5,5 @@ build/
 dist/
 # editor caches of README badge images
 /6874747073*.svg
+# macOS Now Playing helper (built by tools/build-mediaremote-adapter.sh / CI)
+/vendor/

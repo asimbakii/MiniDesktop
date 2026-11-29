@@ -27,6 +27,13 @@ MiniDesktop.widget("notifications", {
       })));
       return;
     }
+    if (data.access === "unsupported") {
+      list.append(api.el("div", "nf-empty", api.t({
+        en: "macOS doesn't let other apps read your notifications, so this window can't show them on a Mac.",
+        tr: "macOS, bildirimlerin başka uygulamalarca okunmasına izin vermiyor; bu pencere Mac'te bildirim gösteremez.",
+      })));
+      return;
+    }
     if (data.access === "unavailable" || (data.error && !data.items.length)) {
       list.append(api.el("div", "nf-empty", api.t({ en: "Notifications can't be read: {e}", tr: "Bildirimler okunamıyor: {e}" }, { e: data.error || "—" })));
       return;

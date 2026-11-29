@@ -7,6 +7,7 @@ from pathlib import Path
 FROZEN = bool(getattr(sys, "frozen", False))
 WINDOWS = sys.platform == "win32"
 LINUX = sys.platform.startswith("linux")
+MACOS = sys.platform == "darwin"
 # Windows'ta alt süreçler konsol penceresi açmasın
 NO_WINDOW = subprocess.CREATE_NO_WINDOW if WINDOWS else 0
 
@@ -21,6 +22,12 @@ else:
     if WINDOWS:
         DATA_DIR = APP_DIR / "data"
         BRIDGE_EXE = APP_DIR / "bridge" / "build" / "dcbridge.exe"
+    elif MACOS:
+        # macOS: install.sh uygulamayı ~/Library/Application Support/MiniDesktop/app'e kurar
+        DATA_DIR = Path.home() / "Library" / "Application Support" / "MiniDesktop" / "data"
+        BRIDGE_EXE = APP_DIR / "bridge" / "dcbridge"
+        if not BRIDGE_EXE.exists():
+            BRIDGE_EXE = APP_DIR / "bridge" / "build" / "dcbridge"
     else:
         # Linux: install.sh uygulamayı ~/.local/share/minidesktop/app'e kurar; veriler XDG klasöründe kalır
         DATA_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "minidesktop" / "data"
@@ -33,6 +40,8 @@ if os.environ.get("MINIDESKTOP_DATA"):
     DATA_DIR = Path(os.environ["MINIDESKTOP_DATA"])
 
 WEB_DIR = RES_DIR / "web"
+# macOS "şu an çalan" yardımcısı (mediaremote-adapter, BSD-3): perl betiği + framework
+ADAPTER_DIR = APP_DIR / "vendor" / "mediaremote-adapter"
 ADMIN_HTML = RES_DIR / "server" / "admin.html"
 PORT = int(os.environ.get("MINIDESKTOP_PORT", "8765"))
 

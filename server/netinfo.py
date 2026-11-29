@@ -9,6 +9,8 @@ VIRTUAL_HINTS = (
     "tailscale", "zerotier", "hamachi", "radmin", "vpn", "docker", "npcap", "tap-", "tun",
     # Linux
     "br-", "veth", "virbr", "vmnet", "vboxnet", "lxcbr", "lxdbr", "podman", "cni", "flannel", "wg", "zt",
+    # macOS (utun = VPN, awdl/llw = AirDrop, bridge = Paylaşım / sanal makineler)
+    "awdl", "llw", "bridge", "anpi", "gif", "stf",
 )
 
 

@@ -23,6 +23,14 @@ def _system_lang() -> str:
             return "tr" if (lid & 0x3FF) == 0x1F else "en"  # 0x1F = Türkçe
         except Exception:
             return "en"
+    if sys.platform == "darwin":
+        try:
+            import subprocess
+            out = subprocess.run(["defaults", "read", "-g", "AppleLanguages"], capture_output=True, timeout=3).stdout.decode()
+            first = next((x.strip(' \t",') for x in out.splitlines() if x.strip(' \t",()')), "")
+            return "tr" if first.lower().startswith("tr") else "en"
+        except Exception:
+            pass
     for var in ("LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"):
         v = os.environ.get(var)
         if v:
@@ -214,4 +222,7 @@ EN = {
     "Uygulama, dosya ya da adres aç": "Open an app, file or URL",
     "{name} bir sayı olmalı.": "{name} must be a number.",
     "Önceki": "Previous",
+    # macOS (1.4)
+    "Bu kısayol macOS'ta gönderilemiyor: {combo}": "This shortcut can't be sent on macOS: {combo}",
+    "macOS izin vermedi: Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik'te MiniDesktop'ı (ya da Terminal'i) aç.": "macOS blocked it: turn on MiniDesktop (or Terminal) in System Settings → Privacy & Security → Accessibility.",
 }

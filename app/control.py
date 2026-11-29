@@ -17,7 +17,6 @@ from pathlib import Path
 
 import tkinter as tk
 
-import pystray
 import qrcode
 from PIL import Image, ImageTk
 
@@ -29,9 +28,11 @@ APP = "MiniDesktop"
 PORT = paths.PORT
 BASE = f"http://127.0.0.1:{PORT}"
 WINDOWS = paths.WINDOWS
+MACOS = paths.MACOS
 NO_WINDOW = paths.NO_WINDOW
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 AUTOSTART_DESKTOP = Path.home() / ".config" / "autostart" / "minidesktop.desktop"
+LAUNCH_AGENT = Path.home() / "Library" / "LaunchAgents" / "com.minidesktop.app.plist"
 if WINDOWS:
     import winreg
 
@@ -41,9 +42,9 @@ C = {
     "accent": "#4cc2ff", "accent_fg": "#000000", "ok": "#6ccb5f", "bad": "#ff99a4", "warn": "#ffb900",
     "btn": "#373737", "btn_hover": "#424242", "danger": "#c42b1c",
 }
-FONT = "Segoe UI Variable Text" if WINDOWS else "Sans"
-FONT_D = "Segoe UI Variable Display" if WINDOWS else "Sans"
-MONO = "Consolas" if WINDOWS else "Monospace"
+FONT = "Segoe UI Variable Text" if WINDOWS else "Helvetica Neue" if MACOS else "Sans"
+FONT_D = "Segoe UI Variable Display" if WINDOWS else "Helvetica Neue" if MACOS else "Sans"
+MONO = "Consolas" if WINDOWS else "Menlo" if MACOS else "Monospace"
 
 
 # ---------------------------------------------------------------- yardımcılar
@@ -69,7 +70,25 @@ def autostart_command() -> str:
     return f'"{exe}" "{Path(__file__).with_name("launcher.py")}" --tray'
 
 
+def _launch_agent_plist() -> str:
+    from xml.sax.saxutils import escape
+    if paths.FROZEN:
+        args = [sys.executable, "--tray"]
+    else:
+        args = [sys.executable, str(Path(__file__).with_name("launcher.py")), "--tray"]
+    items = "".join(f"<string>{escape(a)}</string>" for a in args)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+            '<plist version="1.0"><dict>'
+            '<key>Label</key><string>com.minidesktop.app</string>'
+            f'<key>ProgramArguments</key><array>{items}</array>'
+            '<key>RunAtLoad</key><true/><key>ProcessType</key><string>Interactive</string>'
+            '</dict></plist>\n')
+
+
 def autostart_get() -> bool:
+    if MACOS:
+        return LAUNCH_AGENT.exists()
     if not WINDOWS:
         return AUTOSTART_DESKTOP.exists()
     try:
@@ -81,6 +100,14 @@ def autostart_get() -> bool:
 
 
 def autostart_set(on: bool):
+    if MACOS:
+        # macOS: kullanıcı LaunchAgent'ı (oturum açılınca çalışır)
+        if on:
+            LAUNCH_AGENT.parent.mkdir(parents=True, exist_ok=True)
+            LAUNCH_AGENT.write_text(_launch_agent_plist(), "utf-8")
+        else:
+            LAUNCH_AGENT.unlink(missing_ok=True)
+        return
     if not WINDOWS:
         # Linux: XDG autostart girdisi (GNOME, KDE, XFCE, Cinnamon…)
         if on:
@@ -164,7 +191,8 @@ class SingleInstance:
             self._event = k32.CreateEventW(None, False, False, "Local\\MiniDesktopShowWindow")
             return True
         import os
-        run_dir = os.environ.get("XDG_RUNTIME_DIR") or str(paths.DATA_DIR)
+        # Unix soket yolu kısa olmalı (macOS'ta en fazla 104 karakter)
+        run_dir = os.environ.get("XDG_RUNTIME_DIR") or (os.environ.get("TMPDIR") if MACOS else None) or str(paths.DATA_DIR)
         sock_path = os.path.join(run_dir, "minidesktop-control.sock")
         try:
             with socket.socket(socket.AF_UNIX) as c:
@@ -299,7 +327,13 @@ class App:
         # Küçült (_) düğmesi de görev çubuğu yerine gizli simgelere gönderir
         self.root.bind("<Unmap>", self._on_unmap)
 
-        self._build_tray()
+        if MACOS:
+            # macOS: tepsi yerine Dock. Pencere kapanınca gizlenir, Dock simgesine tıklayınca geri gelir.
+            self.tray = None
+            self.root.createcommand("::tk::mac::ReopenApplication", self.show)
+            self.root.createcommand("::tk::mac::Quit", lambda: self.q.put(("quit",)))
+        else:
+            self._build_tray()
         if start_hidden:
             self.root.withdraw()
         else:
@@ -334,11 +368,15 @@ class App:
         self.root.focus_force()
 
     def _on_unmap(self, event):
+        if MACOS:
+            return  # macOS: küçültülen pencere Dock'ta kalır
         if event.widget is self.root and self.root.state() == "iconic":
             self.root.after(10, self.hide_to_tray)
 
     def hide_to_tray(self):
         self.root.withdraw()
+        if not self.tray:
+            return
         if not self._tray_notified:
             self._tray_notified = True
             try:
@@ -427,6 +465,7 @@ class App:
 
     # ---------- tepsi ----------
     def _build_tray(self):
+        import pystray
         try:
             image = Image.open(resource("icon-192.png"))
         except Exception:
@@ -545,7 +584,8 @@ class App:
         self.full.pack(fill="both", expand=True)
         self.qr_url = None
         self.q.put(("fw", self._fw_state))
-        self.tray.update_menu()
+        if self.tray:
+            self.tray.update_menu()
 
     def _on_info(self, info):
         if info and info.get("lang") and info["lang"] != self.lang:
@@ -563,7 +603,8 @@ class App:
                 # Kurulum yeri değişmiş: Claude hook'larını bu kopyaya yönlendir
                 self._bg(lambda: api("/api/admin/claude", {"action": "install"}, timeout=5))
         self._render()
-        self.tray.update_menu()
+        if self.tray:
+            self.tray.update_menu()
 
     def _render(self):
         st = self.state

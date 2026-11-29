@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MiniDesktop — Linux installer (per user, no root needed for MiniDesktop itself).
+# MiniDesktop — Linux installer (per user, no root needed for MiniDesktop itself). On macOS it runs install-macos.sh.
 #
 #   ./install.sh                 install / update and start MiniDesktop
 #   ./install.sh --autostart     also start with your desktop session
@@ -33,7 +33,9 @@ say()  { printf '\033[1;36m[MiniDesktop]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[MiniDesktop]\033[0m %s\n' "$*"; }
 ask()  { [ "$YES" = 1 ] && return 0; [ -t 0 ] || return 1; read -r -p "$1 [Y/n] " r; [[ -z "$r" || "$r" =~ ^[Yy] ]]; }
 
-[ "$(uname -s)" = "Linux" ] || { echo "This installer is for Linux. On Windows use MiniDesktop-Setup.exe."; exit 1; }
+# macOS has its own installer
+if [ "$(uname -s)" = "Darwin" ]; then exec bash "$SRC/install-macos.sh" "$@"; fi
+[ "$(uname -s)" = "Linux" ] || { echo "This installer is for Linux and macOS. On Windows use MiniDesktop-Setup.exe."; exit 1; }
 
 # ---------------------------------------------------------------- 1) system packages
 missing=()

@@ -1,6 +1,7 @@
 """PC istatistikleri: CPU, RAM, ağ (psutil) + NVIDIA GPU (NVML) + CPU sıcaklığı (LibreHardwareMonitor)."""
 import json
 import re
+import sys
 import time
 import urllib.request
 
@@ -85,6 +86,8 @@ class Stats:
 
     def _cpu_temp(self):
         """Linux: çekirdek sensörleri (psutil). Windows: LibreHardwareMonitor'ün web sunucusu."""
+        if sys.platform == "darwin":
+            return None  # macOS sıcaklığı sadece yönetici yetkisiyle (powermetrics) okunabilir
         if not WINDOWS:
             return _linux_cpu_temp()
         now = time.monotonic()
@@ -129,6 +132,12 @@ def _linux_cpu_temp():
 
 
 def _cpu_name() -> str:
+    if sys.platform == "darwin":
+        try:
+            import subprocess
+            return subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, timeout=3).stdout.decode().strip() or "CPU"
+        except Exception:
+            return "CPU"
     if not WINDOWS:
         try:
             for line in open("/proc/cpuinfo", encoding="utf-8"):

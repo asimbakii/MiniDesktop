@@ -10,7 +10,7 @@ from pathlib import Path
 
 import psutil
 
-from paths import NO_WINDOW, WINDOWS
+from paths import MACOS, NO_WINDOW, WINDOWS
 from i18n import t
 
 MODES = ("normal", "dev", "game", "night")
@@ -217,6 +217,17 @@ class Modes:
 def power(action: str):
     """Tabletten onaylı olarak çağrılır. Yanıt tablete ulaşsın diye kısa gecikmeyle çalışır."""
     loop = asyncio.get_running_loop()
+    if MACOS:
+        cmds = {
+            "lock": ["pmset", "displaysleepnow"],  # ekranı kapatır; "parolayı hemen iste" açıksa kilitler
+            "sleep": ["pmset", "sleepnow"],
+            "restart": ["osascript", "-e", 'tell application "System Events" to restart'],
+            "shutdown": ["osascript", "-e", 'tell application "System Events" to shut down'],
+        }
+        if action not in cmds:
+            raise ValueError(t("Bilinmeyen güç işlemi"))
+        loop.call_later(0.5 if action == "lock" else 1.5, lambda: subprocess.Popen(cmds[action]))
+        return
     if not WINDOWS:
         cmds = {
             "lock": ["loginctl", "lock-session"],
@@ -259,6 +270,16 @@ def open_target(value: str):
         subprocess.Popen(value, shell=True, creationflags=NO_WINDOW)
         return
     path = os.path.expanduser(value)
+    if MACOS:
+        if is_url or os.path.exists(path):
+            subprocess.Popen(["open", value if is_url else path])
+            return
+        if not shutil.which(shlex.split(value)[0] if value else ""):
+            # "Safari", "Visual Studio Code" gibi uygulama adları
+            r = subprocess.run(["open", "-a", value], capture_output=True, timeout=10)
+            if r.returncode != 0:
+                raise ValueError(t("Bulunamadı: {v}", v=value))
+            return
     if is_url or os.path.exists(path):
         subprocess.Popen(["xdg-open", value if is_url else path], start_new_session=True,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

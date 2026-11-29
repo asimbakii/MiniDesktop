@@ -302,4 +302,5 @@ const I18N_EN = {
   "＋ Sayfa": "＋ Page",
   "＋ Widget": "＋ Widget",
   "Düzeni düzenle": "Edit layout",
+  "macOS'ta uygulama başına ses ayarı yok; sadece ana ses değiştirilebilir.": "macOS has no per-app volume; only the main volume can be changed.",
 };

@@ -55,3 +55,42 @@ jobs:
       - run: python -m compileall -q server app tools
       - name: Import check
         run: python -c "import sys; sys.path[:0]=['server','app']; import main, control, media, audio, clipboard, keys; print('ok')"
+
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the Now Playing helper (mediaremote-adapter)
+        run: bash tools/build-mediaremote-adapter.sh
+      - name: Python packages
+        run: pip install -r requirements.txt websockets
+      - name: Byte-compile
+        run: python -m compileall -q server app tools tests plugins
+      - name: Smoke test (MediaRemote, AppleScript, clipboard, server, plugins, control app)
+        run: python tests/macos_smoke.py
+      - name: install.sh / uninstall.sh
+        run: |
+          ./install.sh --yes --no-launch --autostart
+          test -x "$HOME/Applications/MiniDesktop.app/Contents/MacOS/MiniDesktop"
+          plutil -lint "$HOME/Applications/MiniDesktop.app/Contents/Info.plist"
+          plutil -lint "$HOME/Library/LaunchAgents/com.minidesktop.app.plist"
+          test -f "$HOME/Library/Application Support/MiniDesktop/app/vendor/mediaremote-adapter/mediaremote-adapter.pl"
+          "$HOME/Library/Application Support/MiniDesktop/venv/bin/python" -c "import sys; sys.path.insert(0, '$HOME/Library/Application Support/MiniDesktop/app/server'); import paths, media; print(paths.DATA_DIR, paths.ADAPTER_DIR.exists())"
+          ./uninstall.sh --purge
+          test ! -e "$HOME/Applications/MiniDesktop.app"
+          test ! -e "$HOME/Library/LaunchAgents/com.minidesktop.app.plist"
+      - name: Package the macOS archive (source + prebuilt helper)
+        run: |
+          mkdir -p out/MiniDesktop
+          git archive HEAD | tar -x -C out/MiniDesktop
+          cp -R vendor out/MiniDesktop/
+          tar -czf MiniDesktop-macos.tar.gz -C out MiniDesktop
+          tar -tzf MiniDesktop-macos.tar.gz | grep -c "MediaRemoteAdapter.framework"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiniDesktop-macos
+          path: MiniDesktop-macos.tar.gz

@@ -360,6 +360,12 @@ function renderMixer(a) {
     fillMixRow(r, app.name, app.volume, app.muted, app.active, false);
     box.append(r.row); // sırayı korur
   }
+  // macOS: uygulama başına ses ayarı yok
+  let note = $("#mx-note");
+  if (a.per_app === false) {
+    if (!note) { note = el("div", "mx-note"); note.id = "mx-note"; box.after(note); }
+    note.textContent = t("macOS'ta uygulama başına ses ayarı yok; sadece ana ses değiştirilebilir.");
+  } else if (note) note.remove();
 }
 
 /* ================= Discord ================= */

@@ -125,6 +125,24 @@ class LinuxSource:
             self.bus.disconnect()
 
 
+# ------------------------------------------------------------------ macOS
+class MacSource:
+    """macOS başka uygulamaların bildirimlerini okumaya izin veren bir API sunmuyor."""
+    can_dismiss = False
+
+    async def access(self) -> str:
+        return "unsupported"
+
+    async def fetch(self) -> list:
+        return []
+
+    def dismiss(self, nid):
+        pass
+
+    async def icon(self, key):
+        return None
+
+
 # ------------------------------------------------------------------ provider
 class Notifications:
     def __init__(self, ctx):
@@ -134,7 +152,12 @@ class Notifications:
         self.error = ""
         self.sig = ""
         self.wake = asyncio.Event()
-        self.src = WinSource() if sys.platform == "win32" else LinuxSource(self.wake.set)
+        if sys.platform == "win32":
+            self.src = WinSource()
+        elif sys.platform == "darwin":
+            self.src = MacSource()
+        else:
+            self.src = LinuxSource(self.wake.set)
         self.icons = {}
 
     def _excluded(self) -> set:

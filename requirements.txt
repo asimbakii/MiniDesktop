@@ -4,7 +4,7 @@ psutil
 nvidia-ml-py
 qrcode
 pillow
-pystray
+pystray; sys_platform != "darwin"  # macOS: tepsi yerine Dock kullanılır
 # Takvim eklentisi: ICS ve tekrarlayan etkinlikler
 icalendar
 recurring-ical-events

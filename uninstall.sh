@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# MiniDesktop — Linux uninstaller.
+# MiniDesktop — Linux uninstaller (on macOS it runs uninstall-macos.sh).
 #   ./uninstall.sh            remove MiniDesktop (asks before deleting your settings)
 #   ./uninstall.sh --purge    also delete settings, paired tablets and Discord tokens
 set -euo pipefail
+
+# macOS has its own uninstaller
+if [ "$(uname -s)" = "Darwin" ]; then exec bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/uninstall-macos.sh" "$@"; fi
 
 PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/minidesktop"
 PORT="${MINIDESKTOP_PORT:-8765}"
