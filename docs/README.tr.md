@@ -1,6 +1,6 @@
 # MiniDesktop
 
-Android tableti, Windows ya da Linux PC için küçük bir "ikinci masaüstü"ne çevirir. Dört mini pencere:
+Android tableti, Windows, Linux ya da Mac için küçük bir "ikinci masaüstü"ne çevirir. Dört mini pencere:
 
 - **YouTube Music / Spotify oynatıcı:** Kapak, parça bilgisi, sarılabilir ilerleme çubuğu, oynatıcının ses seviyesi. Windows medya API'siyle çalıştığı için Chrome, Spotify ve diğer oynatıcıların hepsiyle uyumlu.
 - **Discord:** Arkadaş listesi ve okunmamış DM rozetleri, mikrofon/kulaklık düğmeleri; tam kontrol modunda ses kanalı ve konuşanlar.
@@ -71,6 +71,20 @@ Kullanıcıya özel kurar (`~/.local/share/minidesktop`), eksik paketleri (apt/d
 - Discord mute/deafen kısayol modu X11/XWayland'de çalışır (xdotool/ydotool/wtype); RPC modu her oturumda çalışır.
 - Discord arkadaş listesi için köprüyü `bridge/build-bridge.sh` ile kendin derlemelisin.
 - GNOME'da tepsi simgesi için *AppIndicator* eklentisi gerekir. Güvenlik duvarı açıksa: `sudo ufw allow 8765/tcp`.
+
+## macOS
+
+```bash
+curl -L https://github.com/asimbakii/MiniDesktop/releases/latest/download/MiniDesktop-macos.tar.gz | tar xz
+cd MiniDesktop && ./install.sh     # oturum açılınca başlasın istersen: --autostart
+```
+
+Tk'li Python 3.10+ gerekir (python.org ya da `brew install python@3.12 python-tk@3.12`; kurulum betiği önerir). Kullanıcıya özel kurar, `~/Applications` içine **MiniDesktop.app** oluşturur. Kaldırmak: `./uninstall.sh`.
+- **Medya:** Her uygulamanın "Şu an çalan" bilgisi (Spotify, Music, tarayıcıda YouTube Music…). Apple macOS 15.4'ten beri bunu sadece kendi programlarına veriyor; MiniDesktop açık kaynak [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) ile Apple'ın `/usr/bin/perl` programı üzerinden okur. Bir güncelleme bunu kapatırsa Spotify ve Music için AppleScript'e geçer.
+- **Ses:** Ana ses ve sessiz. macOS'ta uygulama başına ses ayarı yok.
+- **Bildirimler penceresi** macOS'ta çalışmaz: macOS bildirimlerin başka uygulamalarca okunmasına izin vermiyor.
+- **Butonlar / Discord kısayolları:** Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik'te MiniDesktop'a izin ver.
+- Pencere **Dock**'ta yaşar: kapatınca çalışmaya devam eder, Dock simgesine tıklayınca geri gelir. Güvenlik duvarı sorarsa **İzin Ver**.
 
 ## Kaynaktan derleme (geliştiriciler için)
 

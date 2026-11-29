@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.0] - 2026-11-29
+### Added
+- **macOS support**: Now Playing of any app via MediaRemote (open-source mediaremote-adapter through `/usr/bin/perl`,
+  works on macOS 15.4+), AppleScript fallback for Spotify and Music, main volume, clipboard (password managers skipped),
+  keyboard shortcuts through System Events, power menu, Dock app with LaunchAgent autostart.
+- `install.sh` / `uninstall.sh` on macOS (app bundle in `~/Applications`) and a macOS release archive with the prebuilt helper.
+- CI on macOS: helper self-test, media, volume, clipboard, server with plugins, installer, control app.
+- Shortcut names `cmd` / `command` / `option`.
+
 ## [1.3.0] - 2026-11-29
 ### Added
 - **Notifications** window (Windows 11 notification center look): all PC notifications grouped by app with icons;

@@ -4,14 +4,14 @@
 
 <h1>MiniDesktop</h1>
 
-<p><b>Turn any tablet into a second, touch-friendly mini desktop for your Windows or Linux PC.</b><br>
+<p><b>Turn any tablet into a second, touch-friendly mini desktop for your Windows, Linux or Mac.</b><br>
 Media controls · Discord friends &amp; mic · live CPU/GPU stats · Claude Code &amp; developer dashboard · game mode</p>
 
 <p>
   <a href="https://github.com/asimbakii/MiniDesktop/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/asimbakii/MiniDesktop?label=download&amp;color=4cc2ff"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/asimbakii/MiniDesktop?color=6ccb5f"></a>
   <a href="https://github.com/asimbakii/MiniDesktop/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/asimbakii/MiniDesktop/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="PC: Windows 10/11 and Linux" src="https://img.shields.io/badge/PC-Windows%20%7C%20Linux-0078d4">
+  <img alt="PC: Windows, Linux and macOS" src="https://img.shields.io/badge/PC-Windows%20%7C%20Linux%20%7C%20macOS-0078d4">
   <img alt="Tablets: Android, iPad, HarmonyOS" src="https://img.shields.io/badge/tablet-Android%20%7C%20iPad%20%7C%20HarmonyOS-8b5cf6">
   <a href="https://github.com/asimbakii/MiniDesktop/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/asimbakii/MiniDesktop?style=social"></a>
 </p>
@@ -32,7 +32,7 @@ Media controls · Discord friends &amp; mic · live CPU/GPU stats · Claude Code
 
 <br>
 
-> **What is MiniDesktop?** A free, open-source **second screen / control panel** for Windows and Linux. Install it on your PC, scan a QR code with your tablet, and your tablet becomes a dashboard that looks like a tiny Windows desktop: a YouTube Music / Spotify player, Discord, Task Manager-style performance gauges, a per-app volume mixer and, for developers, a live **Claude Code**, git and terminal dashboard. Think of it as a **Stream Deck alternative** that uses the tablet you already own. No app store, no account, no cloud: everything stays on your home network.
+> **What is MiniDesktop?** A free, open-source **second screen / control panel** for Windows, Linux and macOS. Install it on your PC, scan a QR code with your tablet, and your tablet becomes a dashboard that looks like a tiny Windows desktop: a YouTube Music / Spotify player, Discord, Task Manager-style performance gauges, a per-app volume mixer and, for developers, a live **Claude Code**, git and terminal dashboard. Think of it as a **Stream Deck alternative** that uses the tablet you already own. No app store, no account, no cloud: everything stays on your home network.
 
 <br>
 
@@ -171,6 +171,32 @@ cd MiniDesktop && ./install.sh            # add --autostart to start with your s
 Every push is tested on Ubuntu (Python 3.10 and 3.12) against a real MPRIS player, PulseAudio, X11 (Xvfb), the server and the tray app — see the [CI workflow](.github/workflows/ci.yml).
 </details>
 
+### macOS
+
+```bash
+curl -L https://github.com/asimbakii/MiniDesktop/releases/latest/download/MiniDesktop-macos.tar.gz | tar xz
+cd MiniDesktop && ./install.sh            # add --autostart to start when you log in
+```
+
+Needs **Python 3.10+ with Tk** — from [python.org](https://www.python.org/downloads/macos/), or the installer offers `brew install python@3.12 python-tk@3.12`. It installs per user (no admin rights), creates **MiniDesktop.app** in `~/Applications` and starts it. Remove it with `./uninstall.sh`.
+
+<details>
+<summary><b>macOS details</b> — what works and what to allow</summary>
+
+| Feature | On macOS |
+|---|---|
+| Media player | **Now Playing** of any app (Spotify, Music, Chrome / Safari / Firefox with YouTube Music, Podcasts, VLC…) with artwork, seek and next/previous. Since macOS 15.4 Apple only gives this to its own programs; MiniDesktop uses the open-source [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) (it runs through Apple's `/usr/bin/perl`). If a future macOS update blocks it, MiniDesktop falls back to Spotify and Music via AppleScript. |
+| Volume mixer | Main volume and mute. macOS has no per-app volume API. |
+| Notifications window | Not available — macOS doesn't let other apps read notifications. |
+| Buttons / Discord keybinds | Keyboard shortcuts are sent through *System Events*: allow MiniDesktop in **System Settings → Privacy & Security → Accessibility**. Use `cmd`, `option`, `ctrl`, `shift` in shortcuts. |
+| Performance | CPU, RAM and network. CPU temperature and GPU load need admin rights on macOS and aren't shown. |
+| Power menu | Lock (display sleep), sleep, restart, shut down. |
+| Window | MiniDesktop lives in the **Dock**: closing the window keeps it running; click the Dock icon to bring it back. |
+| Firewall | When macOS asks whether Python may accept incoming connections, click **Allow**. |
+
+Every push is tested on a GitHub macOS machine: the MediaRemote helper's self-test, media, volume, clipboard, the server with plugins, the installer and the control app.
+</details>
+
 ---
 
 ## 📱 Compatible tablets
@@ -297,7 +323,7 @@ Admin panel → *Developer mode* → **Install**. MiniDesktop adds hooks (`Sessi
 ## 🧭 How it works
 
 ```
- ┌──────────────────── PC (Windows / Linux) ────────────────────┐         ┌──────── Tablet ────────┐
+ ┌────────────────── PC (Windows / Linux / macOS) ──────────────┐         ┌──────── Tablet ────────┐
  │ MiniDesktop tray app                                         │         │ Browser / home-screen  │
  │   └─ server (Python, FastAPI + WebSocket, port 8765)         │  Wi-Fi  │ web app (HTML/JS/CSS)  │
  │        ├─ media & audio: WinRT + Core Audio / MPRIS + Pulse  │ ◄─────► │  live state over       │
@@ -310,7 +336,7 @@ Admin panel → *Developer mode* → **Install**. MiniDesktop adds hooks (`Sessi
 
 - Everything runs **locally**; nothing is sent to a cloud service of ours. External calls: Open-Meteo (weather, only the city name), Discord, and GitHub through your own `gh` login.
 - Tablets pair with a **6-digit PIN / QR code** and get a per-device token. The admin panel only opens on the PC itself (`localhost`).
-- Data lives in `%LOCALAPPDATA%\MiniDesktop` on Windows and `~/.local/share/minidesktop/data` on Linux (paired devices, Discord tokens, settings, log).
+- Data lives in `%LOCALAPPDATA%\MiniDesktop` on Windows, `~/.local/share/minidesktop/data` on Linux and `~/Library/Application Support/MiniDesktop/data` on macOS (paired devices, Discord tokens, settings, log).
 
 ---
 
@@ -354,7 +380,7 @@ MiniDesktop/
 ├─ tests/          Linux smoke test (CI), fake Home Assistant, sample .ics generator
 ├─ docs/           screenshots, Turkish README
 ├─ build.bat       one-click Windows installer build
-└─ install.sh      Linux installer (uninstall.sh to remove)
+└─ install.sh      Linux / macOS installer (uninstall.sh to remove)
 ```
 </details>
 
@@ -373,7 +399,7 @@ MiniDesktop/
 <details>
 <summary>Nothing shows in the media player</summary>
 
-Windows: the player must appear in Windows' own media overlay (the one that opens with the volume keys). Linux: the player must support MPRIS — check with `playerctl -l`. YouTube Music in Chrome/Edge/Firefox, Spotify and most players do.
+Windows: the player must appear in Windows' own media overlay (the one that opens with the volume keys). macOS: the player must show up in Control Center's *Now Playing*. Linux: the player must support MPRIS — check with `playerctl -l`. YouTube Music in Chrome/Edge/Firefox, Spotify and most players do.
 </details>
 
 <details>
